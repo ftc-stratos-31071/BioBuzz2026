@@ -16,8 +16,8 @@ public class ShotCalculator {
     // the robot is assumed to shoot at the cell on its own side of SPLIT_Y.
     // Measure from the official field CAD, then verify with a tape measure on your practice field.
     // (If you ever play both alliances you'll need a mirrored pair for the other hive.)
-    public static final double[] TARGET_LOW_Y = {36.9, -43.6};   // cell A (smaller X)
-    public static final double[] TARGET_HIGH_Y = {66.7, -40.9};  // cell B (bigger X)
+    public static final double[] TARGET_LOW_Y = {69, 52};   // cell A (smaller X)
+    public static final double[] TARGET_HIGH_Y = {60, 92};  // cell B (bigger X)
 
     // Where the shooter exit sits relative to the tracking point (robot frame): forward / left, inches.
     // If the turret pivot is off-center this matters a lot: distance must be measured from the shooter, not the robot center.

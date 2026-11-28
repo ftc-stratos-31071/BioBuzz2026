@@ -1,0 +1,144 @@
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MainTeleOp.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MainTeleOp.java
+index c8ab071..4659eaf 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MainTeleOp.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/MainTeleOp.java
+@@ -37,7 +37,7 @@ public class MainTeleOp extends CommandOpMode {
+         gamepad = new GamepadEx(gamepad1);
+ 
+         // SHOOTER
+-//        shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
++        shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
+ 
+         // turn shooter on at the start of teleop (it then stays on)
+         GamepadButton shootButton = new GamepadButton(gamepad, GamepadKeys.Button.Y);
+@@ -69,10 +69,10 @@ public class MainTeleOp extends CommandOpMode {
+         // all controls already defined and checked for within class
+ 
+ //        // RAMP
+-//        ramp = new RampSubsystem(hardwareMap, "ramp");
+-//        GamepadButton rampButton = new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER);
+-//        rampButton.whenPressed(new RampDownCommand(ramp));
+-//        rampButton.whenReleased(new RampUpCommand(ramp));
++        ramp = new RampSubsystem(hardwareMap, "ramp");
++        GamepadButton rampButton = new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER);
++        rampButton.whenPressed(new RampDownCommand(ramp));
++        rampButton.whenReleased(new RampUpCommand(ramp));
+ 
+         // INTAKE - run intake independent of transfer
+         intake = new IntakeSubsystem(hardwareMap, "intake");
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drivetrain/MotorCurrentTest.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drivetrain/MotorCurrentTest.java
+index 6517261..d61852a 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drivetrain/MotorCurrentTest.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/drivetrain/MotorCurrentTest.java
+@@ -23,7 +23,7 @@ public class MotorCurrentTest extends LinearOpMode {
+         }
+         motors[0].setDirection(DcMotor.Direction.REVERSE);
+         motors[2].setDirection(DcMotor.Direction.REVERSE);
+-        motors[3].setDirection(DcMotor.Direction.REVERSE);
++        motors[3].setDirection(DcMotor.Direction.FORWARD);
+ 
+         waitForStart();
+ 
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ramp/RampSubsystem.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ramp/RampSubsystem.java
+index 5003f3a..41f0856 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ramp/RampSubsystem.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/ramp/RampSubsystem.java
+@@ -1,13 +1,15 @@
+ package org.firstinspires.ftc.teamcode.ramp;
++import com.bylazar.configurables.annotations.Configurable;
+ import com.qualcomm.robotcore.hardware.HardwareMap;
+ import com.qualcomm.robotcore.hardware.Servo;
+ import com.seattlesolvers.solverslib.command.SubsystemBase;
++@Configurable
+ public class RampSubsystem extends SubsystemBase {
+     private final Servo ramp;
+ 
+     // gotta tune ts (complete guess)
+-    public static double UP_POSITION = 0;
+-    public static double DOWN_POSITION = 0.88;
++    public static double UP_POSITION = 0.5;
++    public static double DOWN_POSITION = 0.5;
+     private boolean isUp = true;
+ 
+     public RampSubsystem(final HardwareMap hMap, final String rampID) {
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretAimPlanner.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretAimPlanner.java
+index 0e113a7..d91fe95 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretAimPlanner.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretAimPlanner.java
+@@ -22,8 +22,8 @@ public class TurretAimPlanner {
+ 
+     // Reachable limits in turret degrees. Defaults assume a 355 degree range with the gap centered at the back.
+     // After measuring where your hard stops actually read, put those numbers here.
+-    public static double MIN_LIMIT_DEG = -177.5;
+-    public static double MAX_LIMIT_DEG = 177.5;
++    public static double MIN_LIMIT_DEG = -150;
++    public static double MAX_LIMIT_DEG = 150;
+ 
+     // never command closer than this to a hard stop
+     public static double SAFETY_MARGIN_DEG = 1.0;
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
+index e5c0e4f..0634ff1 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
+@@ -32,17 +32,20 @@ public class TurretSubsystem extends SubsystemBase {
+     // voltage the encoder reads at a full 360 degrees (your old code used 3.2)
+     public static double ENCODER_MAX_VOLTS = 3.2;
+     // both servos push the same gear; if they fight each other, flip one of these
++    public static double GEAR_RATIO = 12.875;
++
++    public static double START_TURRET_DEG = 0;
+     private static final boolean RIGHT_SERVO_REVERSED = false;
+-    private static final boolean LEFT_SERVO_REVERSED = false;
++    private static final boolean LEFT_SERVO_REVERSED = true;
+     // -------------------------------------------------
+ 
+     // control gains (degrees in, power out). START LOW and tune from Panels.
+     public static double kP = 0.01;
+     public static double kD = 0.0005;
+     public static double kS = 0.0;            // small static-friction boost, if the turret stalls near the target
+-    public static double MAX_POWER = 0.3;     // keep low for first bring-up
++    public static double MAX_POWER = 0.2;     // keep low for first bring-up
+     public static double DEADBAND_DEG = 0.5;
+-    public static boolean ENABLED = true;     // set false in Panels to make the turret go limp
++    public static boolean ENABLED = false;     // set false in Panels to make the turret go limp
+ 
+     // Where the turret is trying to go. Public so you can type a value in Panels while auto-aim is off (bring-up);
+     // when AutoAimSubsystem controls the turret it overwrites this every loop.
+@@ -54,6 +57,10 @@ public class TurretSubsystem extends SubsystemBase {
+     private final TurretAimPlanner planner = new TurretAimPlanner();
+ 
+     private double rawAngleDeg = 0;
++
++    private double lastRawDeg = 0;
++    private boolean encoderStarted = false;
++    private double encoderTotalDeg = 0;
+     private double measuredAngleDeg = 0;
+     private double powerOut = 0;
+     private double lastError = 0;
+@@ -68,6 +75,8 @@ public class TurretSubsystem extends SubsystemBase {
+         servoR.setDirection(RIGHT_SERVO_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+         servoL.setDirection(LEFT_SERVO_REVERSED ? DcMotorSimple.Direction.REVERSE : DcMotorSimple.Direction.FORWARD);
+ 
++        lastRawDeg = encoder.getVoltage();
++        encoderTotalDeg = 0;
+         measuredAngleDeg = readAngleDeg();
+         targetAngleDeg = measuredAngleDeg; // start by holding wherever we are
+     }
+@@ -134,7 +143,16 @@ public class TurretSubsystem extends SubsystemBase {
+ 
+     private double readAngleDeg() {
+         rawAngleDeg = encoder.getVoltage() / ENCODER_MAX_VOLTS * 360.0;
+-        return TurretAimPlanner.wrap180(ENCODER_SIGN * (rawAngleDeg - FRONT_RAW_DEG));
++        if (!encoderStarted) {
++            lastRawDeg = rawAngleDeg;
++            encoderStarted = true;
++        }
++        double delta = rawAngleDeg - lastRawDeg;
++        if (delta > 180) delta -= 360;
++        if (delta < -180) delta += 360;
++        encoderTotalDeg += delta;
++        lastRawDeg = rawAngleDeg;
++        return START_TURRET_DEG + ENCODER_SIGN * encoderTotalDeg / GEAR_RATIO;
+     }
+ 
+     private void setServoPower(double p) {

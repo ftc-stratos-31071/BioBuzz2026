@@ -1,0 +1,13 @@
+diff --git a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
+index a48ee42..712203d 100644
+--- a/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
++++ b/TeamCode/src/main/java/org/firstinspires/ftc/teamcode/turret/TurretSubsystem.java
+@@ -77,7 +77,7 @@ public class TurretSubsystem extends SubsystemBase {
+     private final AnalogInput encoder;
+     private final TurretAimPlanner planner = new TurretAimPlanner();
+ 
+-    // --- values kept for telemetry / control ---
++    // --- values+ kept for telemetry / control ---
+     private static double rawAngleDeg = 0;     // encoder angle 0..360, straight from the voltage
+     private double measuredAngleDeg = 0;       // the real turret angle, the output of readAngleDeg()
+     private double powerOut = 0;

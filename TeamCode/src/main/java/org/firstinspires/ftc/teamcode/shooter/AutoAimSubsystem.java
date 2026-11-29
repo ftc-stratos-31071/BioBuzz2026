@@ -49,7 +49,7 @@ public class AutoAimSubsystem extends SubsystemBase {
         double y = localization.getY();
         double heading = localization.getHeadingRad();
 
-        selector.update(y); // our cells line up along X, so split by X
+        selector.update(y);
         ShotCalculator.Solution sol = ShotCalculator.solve(x, y, heading, selector.getSide());
 
         if (CONTROL_TURRET) {

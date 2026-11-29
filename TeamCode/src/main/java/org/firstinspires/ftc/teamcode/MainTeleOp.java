@@ -57,7 +57,8 @@ public class MainTeleOp extends CommandOpMode {
         turret = new TurretSubsystem(hardwareMap, "turretRight", "turretLeft", "turretEncoder");
 
         // LOCALIZATION
-        localization = new LocalizationSubsystem(hardwareMap, "pinpoint", 0, 0, 0, false);
+        // start pose = blue auto start spot (against the top wall, facing it)
+        localization = new LocalizationSubsystem(hardwareMap, "pinpoint", 83.3, 134, Math.toRadians(90), false);
         GamepadButton resetLocationButton = new GamepadButton(gamepad, GamepadKeys.Button.OPTIONS);
         resetLocationButton.whenPressed(new ResetPositionCommand(localization));
 

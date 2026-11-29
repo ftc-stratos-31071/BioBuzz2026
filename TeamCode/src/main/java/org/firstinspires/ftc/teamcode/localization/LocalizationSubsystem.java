@@ -17,8 +17,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 public class LocalizationSubsystem extends SubsystemBase {
 
     // instructions for calculating offsets (& documentation for the pinpoint module): https://www.gobilda.com/content/user_manuals/3110-0002-0001_user-guide.pdf
-    private static final double X_POD_OFFSET_MM = 31.325;
-    private static final double Y_POD_OFFSET_MM = 65.857;
+    private static final double X_POD_OFFSET_MM = 33.225;
+    private static final double Y_POD_OFFSET_MM = -100.25;
 
     // pose carried from Autonomous into TeleOp (must be static in order to be carried over from autonomous to teleop)
     private static double savedX = 0, savedY = 0, savedHeading = 0;

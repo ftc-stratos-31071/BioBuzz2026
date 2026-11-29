@@ -22,9 +22,9 @@ dependencies {
     implementation("dev.frozenmilk.sinister:Sloth:0.3.2") // sloth
     implementation("com.bylazar.sloth:fullpanels:0.3.2+1.0.13") // panels + sloth's panels extension
 
-    // PEDRO PATHING (commented out while we are using panels because they do not mix):
-//    implementation 'com.pedropathing:revhub:3.0.2' // pedroPathing
-//    implementation 'com.pedropathing:tuning:1.0.3' // pedroPathing
-//    implementation "org.solverslib:pedroPathing:0.3.6" // pedroPathing extension for solvers lib
+    // PEDRO PATHING (testing alongside panels)
+    implementation 'com.pedropathing:revhub:3.0.2' // pedroPathing
+    implementation 'com.pedropathing:tuning:1.0.3' // pedroPathing
+    implementation "org.solverslib:pedroPathing:0.3.6" // pedroPathing extension for solvers lib
     }
 

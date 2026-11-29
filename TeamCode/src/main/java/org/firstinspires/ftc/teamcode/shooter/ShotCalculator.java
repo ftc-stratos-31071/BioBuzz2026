@@ -19,6 +19,11 @@ public class ShotCalculator {
     public static final double[] TARGET_LOW_Y = {60, 52};   // cell on the low-y half (from CAD)
     public static final double[] TARGET_HIGH_Y = {60, 92};  // cell on the high-y half (from CAD)
 
+    // blue cells: red CAD cells mirrored across the field middle (x = 72) - check on the field
+    public static boolean BLUE_ALLIANCE = true; // false when we're red
+    public static final double[] BLUE_LOW_Y = {84, 52};
+    public static final double[] BLUE_HIGH_Y = {84, 92};
+
     // Where the shooter exit sits relative to the tracking point (robot frame): forward / left, inches.
     // If the turret pivot is off-center this matters a lot: distance must be measured from the shooter, not the robot center.
     public static final double SHOOTER_FWD_IN = 0.6;
@@ -57,7 +62,9 @@ public class ShotCalculator {
         double shooterX = robotX + SHOOTER_FWD_IN * c - SHOOTER_LEFT_IN * s;
         double shooterY = robotY + SHOOTER_FWD_IN * s + SHOOTER_LEFT_IN * c;
 
-        double[] target = (side == HiveTargetSelector.Side.HIGH_Y) ? TARGET_HIGH_Y : TARGET_LOW_Y;
+        double[] target;
+        if (BLUE_ALLIANCE) target = (side == HiveTargetSelector.Side.HIGH_Y) ? BLUE_HIGH_Y : BLUE_LOW_Y;
+        else target = (side == HiveTargetSelector.Side.HIGH_Y) ? TARGET_HIGH_Y : TARGET_LOW_Y;
         double dx = target[0] - shooterX;
         double dy = target[1] - shooterY;
 

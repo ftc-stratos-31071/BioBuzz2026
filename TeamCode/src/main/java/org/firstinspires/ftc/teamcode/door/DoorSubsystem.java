@@ -10,8 +10,8 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 public class DoorSubsystem extends SubsystemBase {
     private final ServoImplEx door;
 
-    public static double OPEN_POSITION = 0.0;
-    public static double CLOSED_POSITION = 0.19;
+    public static double OPEN_POSITION = 0.2;
+    public static double CLOSED_POSITION = 0.7;
 
     public DoorSubsystem(final HardwareMap hMap, final String doorID) {
         door = hMap.get(ServoImplEx.class, doorID);

@@ -86,17 +86,21 @@ public class MainTeleOp extends CommandOpMode {
         intakeButton.whenReleased(new IntakeOffCommand(intake));
 
         // DOOR - closes when intaking (L1), opens when feeding the shooter (cross)
-//        door = new DoorSubsystem(hardwareMap, "door");
-//        intakeButton.whenPressed(new DoorCloseCommand(door));
+        door = new DoorSubsystem(hardwareMap, "door");
+        intakeButton.whenPressed(new DoorCloseCommand(door));
 
         // TRANSFER - all transfer actions do equivalent for intake - they run in parallel
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, "transfer");
+
+        // transfer runs slowly while intaking (L1)
+        intakeButton.whenPressed(new TransferAssistOnCommand(transfer));
+        intakeButton.whenReleased(new TransferAssistOffCommand(transfer));
 
         // transfer+intake on/off
         GamepadButton transferButton = new GamepadButton(gamepad, GamepadKeys.Button.A);
         transferButton.whenPressed(new TransferOnCommand(transfer, intake));
         transferButton.whenReleased(new TransferOffCommand(transfer, intake));
-//        transferButton.whenPressed(new DoorOpenCommand(door));
+        transferButton.whenPressed(new DoorOpenCommand(door));
 
         // transfer+intake out on/off
         GamepadButton transferOutButton = new GamepadButton(gamepad, GamepadKeys.Button.B);

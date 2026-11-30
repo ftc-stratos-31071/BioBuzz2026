@@ -14,6 +14,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 // uses gobilda pinpoint module: 2 dead wheels (field coords: inches) and imu for heading (radians)
 // +x is forward and +y is left - this is gobilda pinpoint standards
 
+// ALL LOCALIZATION DATA IS BASED ON THE SHOOTER'S POSITION - shooter's midpoint is where we calculate x and y positions
+
 public class LocalizationSubsystem extends SubsystemBase {
 
     // instructions for calculating offsets (& documentation for the pinpoint module): https://www.gobilda.com/content/user_manuals/3110-0002-0001_user-guide.pdf

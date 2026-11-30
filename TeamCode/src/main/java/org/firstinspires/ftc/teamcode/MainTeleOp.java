@@ -58,7 +58,7 @@ public class MainTeleOp extends CommandOpMode {
 
         // LOCALIZATION
         // start pose = blue auto start spot (against the top wall, facing it)
-        localization = new LocalizationSubsystem(hardwareMap, "pinpoint", 83.3, 134, Math.toRadians(90), false);
+        localization = new LocalizationSubsystem(hardwareMap, "pinpoint", 5, 144-24, Math.toRadians(0), false);
         GamepadButton resetLocationButton = new GamepadButton(gamepad, GamepadKeys.Button.OPTIONS);
         resetLocationButton.whenPressed(new ResetPositionCommand(localization));
 

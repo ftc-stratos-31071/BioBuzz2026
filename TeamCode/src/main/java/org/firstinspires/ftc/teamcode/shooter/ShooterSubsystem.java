@@ -25,9 +25,9 @@ public class ShooterSubsystem extends SubsystemBase {
     @Sorter(sort = 1)
     public static double kI = 0;
     @Sorter(sort = 2)
-    public static double kD = 0.0001;
+    public static double kD = 0.001;
     @Sorter(sort = 3)
-    public static double kF = 0.000193;
+    public static double kF = 0.000175;
     public static double NOMINAL_VOLTAGE = 12.5;
     private final VoltageSensor voltageSensor;
     private double integral = 0;

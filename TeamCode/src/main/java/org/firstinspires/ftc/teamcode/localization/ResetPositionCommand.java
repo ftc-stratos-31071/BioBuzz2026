@@ -11,7 +11,7 @@ public class ResetPositionCommand extends CommandBase {
 
     @Override
     public void initialize() {
-        localizationSubsystem.setPose(0, 0, 0);
+        localizationSubsystem.setPose(5, 135, 0);
     }
 
     @Override

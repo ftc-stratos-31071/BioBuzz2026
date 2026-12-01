@@ -10,7 +10,7 @@ public class TransferSubsystem extends SubsystemBase {
     private final Motor transfer;
 
     // transfer power while intaking (L1)
-    public static double INTAKE_ASSIST_POWER = 0.3;
+    public static double INTAKE_ASSIST_POWER = 0.4;
 
     public TransferSubsystem(final HardwareMap hMap, final String transferID) {
         transfer = new Motor(hMap, transferID);

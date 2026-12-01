@@ -35,7 +35,6 @@ public class ShotCalculator {
             {78.9, 3800},
             {65.5, 3725},
             {55.2, 3550},
-            {49.4, 3350},
             {45.3, 3400},
             {57.2, 3575}
     };
@@ -66,7 +65,7 @@ public class ShotCalculator {
         sol.bearingRad = Math.atan2(dy, dx);
         sol.relativeAngleRad = LocalizationSubsystem.wrapRad(sol.bearingRad - headingRad);
 //        sol.rpm = interpolate(sol.distanceIn);
-        sol.rpm = (sol.distanceIn * 13.727) + 2762;
+        sol.rpm = (sol.distanceIn * 12.148) + 2876;
         return sol;
     }
 

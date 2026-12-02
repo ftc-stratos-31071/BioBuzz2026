@@ -16,6 +16,7 @@ public class DoorSubsystem extends SubsystemBase {
     public DoorSubsystem(final HardwareMap hMap, final String doorID) {
         door = hMap.get(ServoImplEx.class, doorID);
         door.setPwmRange(new PwmControl.PwmRange(500, 2500));
+        door.close(); // set initial closed position
     }
 
     public void open() {

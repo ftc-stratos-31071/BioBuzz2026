@@ -106,12 +106,12 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void increaseRPM() {
-        rpmTrim += 100;
+        rpmTrim += 50;
         target_RPM = autoRPM + rpmTrim;
     }
 
     public void decreaseRPM() {
-        rpmTrim -= 100;
+        rpmTrim -= 50;
         target_RPM = autoRPM + rpmTrim;
     }
 }

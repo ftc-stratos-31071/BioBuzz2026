@@ -33,7 +33,7 @@ public class TurretSubsystem extends SubsystemBase {
     // =====================================================================================================
 
     // The raw encoder angle (0..360, shown as "turret raw angle" in Panels) when the turret points at the robot front.
-    public static double FRONT_RAW_DEG = 210;
+    public static double FRONT_RAW_DEG = 154.3;
     // +1 if the raw encoder angle INCREASES when the turret rotates counter-clockwise (seen from above), -1 if it
     // DECREASES. Flip this if "turret angle" goes the wrong way when you rotate the turret by hand.
     public static double ENCODER_SIGN = 1;
@@ -72,7 +72,7 @@ public class TurretSubsystem extends SubsystemBase {
     // servos, with NO OUTPUT_SIGN applied. Use it to find out how the servos really behave and which sign makes the angle
     // increase. Still respects ENABLED and angleValid. Leave it false during normal use.
     public static boolean MANUAL_TEST = false;
-    public static double MANUAL_POWER = 0;
+    public static double MANUAL_POWER = 0.2;
 
     // Where the turret is trying to go. You can type a value here in Panels while auto-aim is off (bring-up).
     // When AutoAimSubsystem controls the turret it overwrites this every loop.
@@ -80,11 +80,11 @@ public class TurretSubsystem extends SubsystemBase {
 
     private final CRServoEx servoR;
     private final CRServoEx servoL;
-    private final AnalogInput encoder;
+    public final AnalogInput encoder;
     private final TurretAimPlanner planner = new TurretAimPlanner();
 
     // --- values kept for telemetry / control ---
-    private static double rawAngleDeg = 0;     // encoder angle 0..360, straight from the voltage
+    public static double rawAngleDeg = 0;     // encoder angle 0..360, straight from the voltage
     private double measuredAngleDeg = 0;       // the real turret angle, the output of readAngleDeg()
     private double powerOut = 0;
     private double lastError = 0;
@@ -242,7 +242,7 @@ public class TurretSubsystem extends SubsystemBase {
         return turretDeg;
     }
 
-    private void setServoPower(double p) {
+    public void setServoPower(double p) {
         servoR.set(p);
         servoL.set(p);
     }
@@ -255,5 +255,9 @@ public class TurretSubsystem extends SubsystemBase {
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret power", powerOut);
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle valid (1/0)", angleValid ? 1 : 0);
         PanelsTelemetry.INSTANCE.getTelemetry().update();
+    }
+
+    public void reset() { // gets called after manually rotated by driver 2, causes the computer to reset the angle (assuming the turret is close to the front after the user is done)
+        haveReading = false;
     }
 }

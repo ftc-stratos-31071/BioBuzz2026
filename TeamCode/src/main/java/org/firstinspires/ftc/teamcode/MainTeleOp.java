@@ -4,6 +4,8 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -27,7 +29,8 @@ public class MainTeleOp extends CommandOpMode {
     private RampSubsystem ramp;
     private DoorSubsystem door;
     private IntakeSubsystem intake;
-    private GamepadEx gamepad;
+    private GamepadEx driver1;
+    private GamepadEx driver2;
     public Timing.Stopwatch timer;
     private LocalizationSubsystem localization;
     private AutoAimSubsystem autoAim;
@@ -37,20 +40,21 @@ public class MainTeleOp extends CommandOpMode {
         timer = new Timing.Stopwatch(TimeUnit.MILLISECONDS);
         timer.start();
 
-        gamepad = new GamepadEx(gamepad1);
+        driver1 = new GamepadEx(gamepad1);
+        driver2 = new GamepadEx(gamepad2);
 
         // SHOOTER
         shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
 
         // turn shooter on at the start of teleop (it then stays on)
-        GamepadButton shootButton = new GamepadButton(gamepad, GamepadKeys.Button.Y);
+        GamepadButton shootButton = new GamepadButton(driver1, GamepadKeys.Button.Y);
         shootButton.whenPressed(new ShootCommand(shooter));
 
         // rpm trim: nudges the auto-aim rpm up/down by 100 (acts as plain rpm +/- while auto-aim is off)
-        GamepadButton increaseRPMButton = new GamepadButton(gamepad, GamepadKeys.Button.DPAD_RIGHT);
+        GamepadButton increaseRPMButton = new GamepadButton(driver1, GamepadKeys.Button.DPAD_RIGHT);
         increaseRPMButton.whenPressed(new IncreaseRPMCommand(shooter));
 
-        GamepadButton decreaseRPMButton = new GamepadButton(gamepad, GamepadKeys.Button.DPAD_LEFT);
+        GamepadButton decreaseRPMButton = new GamepadButton(driver1, GamepadKeys.Button.DPAD_LEFT);
         decreaseRPMButton.whenPressed(new DecreaseRPMCommand(shooter));
 
         // TURRET
@@ -59,22 +63,22 @@ public class MainTeleOp extends CommandOpMode {
         // LOCALIZATION
         // start pose = blue auto start spot (against the top wall, facing it)
         localization = new LocalizationSubsystem(hardwareMap, "pinpoint", 5, 144-24, Math.toRadians(0), false);
-        GamepadButton resetLocationButton = new GamepadButton(gamepad, GamepadKeys.Button.OPTIONS);
+        GamepadButton resetLocationButton = new GamepadButton(driver1, GamepadKeys.Button.OPTIONS);
         resetLocationButton.whenPressed(new ResetPositionCommand(localization));
 
 //        // AUTO AIM - must be created after localization, shooter and turret
         autoAim = new AutoAimSubsystem(localization, shooter, turret);
         // manual fallback: turns auto-aim off/on (turret and shooter then keep their last commands)
-        GamepadButton autoAimToggleButton = new GamepadButton(gamepad, GamepadKeys.Button.BACK);
+        GamepadButton autoAimToggleButton = new GamepadButton(driver1, GamepadKeys.Button.BACK);
         autoAimToggleButton.whenPressed(new InstantCommand(autoAim::toggleEnabled));
 
         // DRIVETRAIN
-        drivetrain = new DrivetrainSubsystem(hardwareMap, "FL", "FR", "BL", "BR", gamepad, localization);
+        drivetrain = new DrivetrainSubsystem(hardwareMap, "FL", "FR", "BL", "BR", driver1, localization);
         // all controls already defined and checked for within class
 
         // RAMP
         ramp = new RampSubsystem(hardwareMap, "ramp");
-        GamepadButton rampButton = new GamepadButton(gamepad, GamepadKeys.Button.RIGHT_BUMPER);
+        GamepadButton rampButton = new GamepadButton(driver1, GamepadKeys.Button.RIGHT_BUMPER);
         rampButton.whenPressed(new RampDownCommand(ramp));
         rampButton.whenReleased(new RampUpCommand(ramp));
 
@@ -82,7 +86,7 @@ public class MainTeleOp extends CommandOpMode {
         intake = new IntakeSubsystem(hardwareMap, "intake");
 
         // intake on/off
-        GamepadButton intakeButton = new GamepadButton(gamepad, GamepadKeys.Button.LEFT_BUMPER);
+        GamepadButton intakeButton = new GamepadButton(driver1, GamepadKeys.Button.LEFT_BUMPER);
         intakeButton.whenPressed(new IntakeOnCommand(intake));
         intakeButton.whenReleased(new IntakeOffCommand(intake));
 
@@ -98,15 +102,39 @@ public class MainTeleOp extends CommandOpMode {
         intakeButton.whenReleased(new TransferAssistOffCommand(transfer));
 
         // transfer+intake on/off
-        GamepadButton transferButton = new GamepadButton(gamepad, GamepadKeys.Button.A);
-        transferButton.whenPressed(new TransferOnCommand(transfer, intake));
+        GamepadButton transferButton = new GamepadButton(driver1, GamepadKeys.Button.A);
+        transferButton.whenPressed(new SequentialCommandGroup(new DoorOpenCommand(door), new WaitCommand(500), new TransferOnCommand(transfer, intake))); // when shoot button pressed: open door, wait for door to fully open, begin shooting
         transferButton.whenReleased(new TransferOffCommand(transfer, intake));
-        transferButton.whenPressed(new DoorOpenCommand(door));
 
         // transfer+intake out on/off
-        GamepadButton transferOutButton = new GamepadButton(gamepad, GamepadKeys.Button.B);
+        GamepadButton transferOutButton = new GamepadButton(driver1, GamepadKeys.Button.B);
         transferOutButton.whenPressed(new TransferOutOnCommand(transfer, intake));
         transferOutButton.whenReleased(new TransferOutOffCommand(transfer, intake));
 
+        // driver 2
+
+        // rpm trim increase
+        GamepadButton rpmTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_RIGHT);
+        rpmTrimIncreaseButton.whenPressed(new IncreaseRPMCommand(shooter));
+
+        // rpm trim decrease
+        GamepadButton rpmTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_LEFT);
+        rpmTrimDecreaseButton.whenPressed(new DecreaseRPMCommand(shooter));
+
+        // rpm trim reset
+        GamepadButton rpmTrimResetButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_DOWN);
+        rpmTrimResetButton.whenPressed(new ResetTrimCommand(shooter));
+
+        // turret trim increase
+        GamepadButton turretTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.B);
+        turretTrimIncreaseButton.whenPressed(new TurretIncreaseCommand(turret));
+
+        // turret trim decrease
+        GamepadButton turretTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.X);
+        turretTrimDecreaseButton.whenPressed(new TurretDecreaseCommand(turret));
+
+        // turret reset reading of angle (runs after either trim have occured)
+        turretTrimIncreaseButton.whenReleased(new TurretSetZeroCommand(turret));
+        turretTrimDecreaseButton.whenReleased(new TurretSetZeroCommand(turret));
     }
 }

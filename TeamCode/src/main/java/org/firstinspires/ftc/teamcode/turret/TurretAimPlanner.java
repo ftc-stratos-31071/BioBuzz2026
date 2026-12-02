@@ -22,11 +22,11 @@ public class TurretAimPlanner {
 
     // Reachable limits in turret degrees. Defaults assume a 355 degree range with the gap centered at the back.
     // After measuring where your hard stops actually read, put those numbers here.
-    public static double MIN_LIMIT_DEG = -177.5;
-    public static double MAX_LIMIT_DEG = 177.5;
+    public static double MIN_LIMIT_DEG = -180;
+    public static double MAX_LIMIT_DEG = 180;
 
     // never command closer than this to a hard stop
-    public static double SAFETY_MARGIN_DEG = 1.0;
+    public static double SAFETY_MARGIN_DEG = 0;
 
     // If the target is within this many degrees of directly behind the robot and moves to the other side of the gap,
     // hold at the stop instead of swinging around. Worst-case aim error while holding is about

@@ -103,7 +103,7 @@ public class MainTeleOp extends CommandOpMode {
 
         // transfer+intake on/off
         GamepadButton transferButton = new GamepadButton(driver1, GamepadKeys.Button.A);
-        transferButton.whenPressed(new SequentialCommandGroup(new DoorOpenCommand(door), new WaitCommand(500), new TransferOnCommand(transfer, intake))); // when shoot button pressed: open door, wait for door to fully open, begin shooting
+        transferButton.whenPressed(new SequentialCommandGroup(new DoorOpenCommand(door), new WaitCommand(200), new TransferOnCommand(transfer, intake))); // when shoot button pressed: open door, wait for door to fully open, begin shooting
         transferButton.whenReleased(new TransferOffCommand(transfer, intake));
 
         // transfer+intake out on/off

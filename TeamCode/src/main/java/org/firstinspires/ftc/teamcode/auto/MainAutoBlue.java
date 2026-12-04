@@ -28,8 +28,8 @@ import org.firstinspires.ftc.teamcode.turret.*;
 public class MainAutoBlue extends CommandOpMode {
 
     // blue hive cells in Pedro field coords {x, y} (red CAD cells mirrored across x = 72) - check these
-    public static double[] TARGET_HIGH_Y = {84, 92};
-    public static double[] TARGET_LOW_Y = {84, 52};
+    public static double[] TARGET_HIGH_Y = {83, 89};
+    public static double[] TARGET_LOW_Y = {83, 59};
     public static double SPLIT_Y = 72;
 
     // flywheel rpm for each half (from the rpm table at those distances)
@@ -37,6 +37,7 @@ public class MainAutoBlue extends CommandOpMode {
     public static double RPM_LOW_Y = 3300;
 
     // waits (ms)
+    public static long DOOR_OPEN_MS = 200; // same wait as teleop before feeding
     public static long SPIN_UP_MS = 1500;
     public static long FEED_MS = 2500;
     public static long INTAKE_MS = 1500;
@@ -76,6 +77,7 @@ public class MainAutoBlue extends CommandOpMode {
                 new FollowPathCommand(follower, paths.path1()),
                 new WaitCommand(SPIN_UP_MS),
                 new DoorOpenCommand(door),
+                new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),
@@ -92,6 +94,7 @@ public class MainAutoBlue extends CommandOpMode {
                 // 3. drive to the bottom flower and shoot the corner balls
                 new FollowPathCommand(follower, paths.path3()),
                 new DoorOpenCommand(door),
+                new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),
@@ -108,6 +111,7 @@ public class MainAutoBlue extends CommandOpMode {
 
                 // 5. shoot the flower balls
                 new DoorOpenCommand(door),
+                new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),

@@ -12,10 +12,10 @@ public class AutoPaths {
 
     public final Pose start = poseFactory.of(83.3, 134, 90);
     public final Pose path1 = poseFactory.of(84, 134, 90);
-    public final Pose point2 = poseFactory.of(131, 132, 0);
-    public final Pose point2Control1 = poseFactory.of(88, 132, 0);
-    public final Pose point3Start = poseFactory.of(131, 132, 0);
-    public final Pose point3 = poseFactory.of(97, 17, 270);
+    public final Pose point2 = poseFactory.of(126, 129, 0);
+    public final Pose point2Control1 = poseFactory.of(88, 129, 0);
+    public final Pose point3Start = poseFactory.of(126, 129, 0);
+    public final Pose point3 = poseFactory.of(97, 17, -90);
     public final Pose point3Control1 = poseFactory.of(128, 70, 0);
     public final Pose point4 = poseFactory.of(127, 36, -136.9749);
     public final Pose point4Control1 = poseFactory.of(112, 22, 0);

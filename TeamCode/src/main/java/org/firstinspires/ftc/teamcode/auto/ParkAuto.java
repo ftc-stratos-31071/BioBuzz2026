@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.localization.LocalizationSubsystem;
 @Autonomous(name = "Park Only", group = "Auto")
 public class ParkAuto extends LinearOpMode {
 
-    public static double FORWARD_IN = 2;   // off the wall (LEAVE needs it not touching the wall)
+    public static double FORWARD_IN = 10;   // off the wall (LEAVE needs it not touching the wall)
     public static double LEFT_IN = -100;    // no slide (step 2 ends right away)
     public static double POWER = 0.3;
     public static long TIMEOUT_MS = 2000;  // per step, in case something goes wrong

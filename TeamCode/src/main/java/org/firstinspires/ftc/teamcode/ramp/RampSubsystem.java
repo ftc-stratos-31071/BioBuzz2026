@@ -9,7 +9,7 @@ public class RampSubsystem extends SubsystemBase {
 
     // gotta tune ts (complete guess)
     public static double UP_POSITION = 1.0;
-    public static double DOWN_POSITION = 0.18;
+    public static double DOWN_POSITION = 0.05;
     private boolean isUp = true;
 
     public RampSubsystem(final HardwareMap hMap, final String rampID) {

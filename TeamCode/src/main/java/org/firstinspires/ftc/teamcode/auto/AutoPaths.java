@@ -10,8 +10,8 @@ public class AutoPaths {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public final Pose start = poseFactory.of(83.3, 134, 270);
-    public final Pose path1 = poseFactory.of(84, 134, 270);
+    // sideways along the top wall, intake facing the corner balls
+    public final Pose start = poseFactory.of(83.3, 136, 0);
     public final Pose point2 = poseFactory.of(129, 136, 0);
     public final Pose point2Control1 = poseFactory.of(88, 136, 0);
     public final Pose point3Start = poseFactory.of(129, 136, 0);
@@ -20,14 +20,9 @@ public class AutoPaths {
     public final Pose point4 = poseFactory.of(127, 36, -136.9749);
     public final Pose point4Control1 = poseFactory.of(112, 22, 0);
 
-    // start -> preload shooting spot
-    public Path path1() {
-        return Paths.line(start, path1).constant(path1);
-    }
-
-    // curve to the corner balls (intake)
-    public Path path2() {
-        return Paths.curve(path1, point2Control1, point2).tangent();
+    // start -> corner balls, straight along the wall (driven slowly, see MainAutoBlue)
+    public Path collect() {
+        return Paths.line(start, point2).constant(point2);
     }
 
     // curve down to the bottom flower

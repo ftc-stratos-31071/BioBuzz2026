@@ -95,6 +95,8 @@ public class TurretSubsystem extends SubsystemBase {
     private double unwrappedEncDeg = 0;        // running encoder angle with the turn count included (can be < 0 or > 360)
     private double lastRawDeg = 0;             // previous raw reading, to measure how far the encoder moved
     private double lastReadSec = 0;            // when we last read, to detect long gaps
+    // where the turret is when the OpMode starts (0 = front). Auto can change it; teleop leaves it at 0.
+    private double startAngleDeg = 0;
     private boolean haveReading = false;       // false until the first read has set up the turn count
     private boolean reinitialized = false;     // set when the turn count was (re)started, so periodic() can hold position
     private boolean angleValid = true;         // false if the computed angle is impossible (turn count probably wrong)
@@ -222,7 +224,9 @@ public class TurretSubsystem extends SubsystemBase {
         // 2. unwrap
         if (!haveReading || now - lastReadSec > GAP_RESET_SEC) {
             // startup guess: take the turn that puts the turret closest to the front
-            unwrappedEncDeg = FRONT_RAW_DEG + TurretAimPlanner.wrap180(rawAngleDeg - FRONT_RAW_DEG);
+            double expectedEncDeg = FRONT_RAW_DEG + ENCODER_SIGN * startAngleDeg * ENCODER_TURNS_PER_TURRET_TURN;
+            unwrappedEncDeg = expectedEncDeg + TurretAimPlanner.wrap180(rawAngleDeg - expectedEncDeg);
+            startAngleDeg = 0; // only used for the very first read
             haveReading = true;
             reinitialized = true;
         } else {
@@ -255,6 +259,12 @@ public class TurretSubsystem extends SubsystemBase {
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret power", powerOut);
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle valid (1/0)", angleValid ? 1 : 0);
         PanelsTelemetry.INSTANCE.getTelemetry().update();
+    }
+
+    /** tells the turret it starts rotated (degrees, 0 = front, + = left). Call before START. */
+    public void setStartAngleDeg(double deg) {
+        startAngleDeg = deg;
+        haveReading = false;
     }
 
     public void reset() { // gets called after manually rotated by driver 2, causes the computer to reset the angle (assuming the turret is close to the front after the user is done)

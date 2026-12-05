@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.transfer.*;
 import org.firstinspires.ftc.teamcode.turret.*;
 
 // BLUE auto: shoot preloads -> corner balls -> bottom flower (shoot, ramp pull, shoot) -> park
-// robot must start at the start pose in AutoPaths with the turret facing forward
+// robot starts sideways against the top wall (start pose in AutoPaths), intake facing the corner, turret turned 90 deg right (at the goal)
 @Configurable
 @Autonomous(name = "Main Auto BLUE", group = "Auto")
 public class MainAutoBlue extends CommandOpMode {
@@ -43,6 +43,12 @@ public class MainAutoBlue extends CommandOpMode {
     public static long INTAKE_MS = 1500;
     public static long RAMP_MS = 1500;
     public static long GO_PARK_MS = 25000;
+
+    // turret starts already pointed at the goal: 90 deg to the right
+    public static double TURRET_START_DEG = -90;
+
+    // speed cap while collecting the corner balls, as a fraction of top speed (0 to 1, lower = slower)
+    public static double COLLECT_SPEED = 0.3;
 
     private Follower follower;
     private Localizer localizer;
@@ -65,6 +71,7 @@ public class MainAutoBlue extends CommandOpMode {
         shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
         if (shooter.isRunning()) shooter.toggleMotor(); // make sure it starts off (it's static)
         turret = new TurretSubsystem(hardwareMap, "turretRight", "turretLeft", "turretEncoder");
+        turret.setStartAngleDeg(TURRET_START_DEG);
         RampSubsystem ramp = new RampSubsystem(hardwareMap, "ramp");
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap, "intake");
         DoorSubsystem door = new DoorSubsystem(hardwareMap, "door");
@@ -73,8 +80,8 @@ public class MainAutoBlue extends CommandOpMode {
 
         SequentialCommandGroup mainAuto = new SequentialCommandGroup(
                 // 1. shoot the 4 preloads
+                // robot doesn't move, the turret turns to aim
                 new ShootCommand(shooter), // flywheel on
-                new FollowPathCommand(follower, paths.path1()),
                 new WaitCommand(SPIN_UP_MS),
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
@@ -83,10 +90,11 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 2. intake the corner balls
+                // 2. slowly intake the corner balls
                 new IntakeOnCommand(intake),
                 new TransferAssistOnCommand(transfer),
-                new FollowPathCommand(follower, paths.path2()),
+                new FollowPathCommand(follower,
+                        paths.collect().with(Constants.foresightConfig.maxPathSpeed.at(COLLECT_SPEED))),
                 new WaitCommand(INTAKE_MS),
                 new IntakeOffCommand(intake),
                 new TransferAssistOffCommand(transfer),

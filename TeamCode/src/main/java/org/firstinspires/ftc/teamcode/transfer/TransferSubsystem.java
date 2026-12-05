@@ -17,7 +17,7 @@ public class TransferSubsystem extends SubsystemBase {
     }
 
     public void setTransfer(boolean power) {
-        if (power) transfer.set(1); // slower than 1 to add delay between balls
+        if (power) transfer.set(1);
         else transfer.set(0);
     }
 

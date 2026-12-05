@@ -15,7 +15,7 @@ public class TurretDecreaseCommand extends CommandBase {
     @Override
     public void initialize() {
         AutoAimSubsystem.CONTROL_TURRET = false;
-        TurretSubsystem.MANUAL_POWER = -0.2;
+        TurretSubsystem.MANUAL_POWER = -0.4;
         TurretSubsystem.MANUAL_TEST = true;
     }
 

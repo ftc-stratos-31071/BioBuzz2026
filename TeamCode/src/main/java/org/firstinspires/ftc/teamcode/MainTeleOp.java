@@ -103,7 +103,7 @@ public class MainTeleOp extends CommandOpMode {
 
         // transfer+intake on/off
         GamepadButton transferButton = new GamepadButton(driver1, GamepadKeys.Button.A);
-        transferButton.whenPressed(new SequentialCommandGroup(new DoorOpenCommand(door), new WaitCommand(200), new TransferOnCommand(transfer, intake))); // when shoot button pressed: open door, wait for door to fully open, begin shooting
+        transferButton.whenPressed(new SequentialCommandGroup(new DoorOpenCommand(door), new WaitCommand(100), new TransferOnCommand(transfer, intake))); // when shoot button pressed: open door, wait for door to fully open, begin shooting
         transferButton.whenReleased(new TransferOffCommand(transfer, intake));
 
         // transfer+intake out on/off
@@ -126,15 +126,28 @@ public class MainTeleOp extends CommandOpMode {
         rpmTrimResetButton.whenPressed(new ResetTrimCommand(shooter));
 
         // turret trim increase
-        GamepadButton turretTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.B);
+        GamepadButton turretTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.RIGHT_BUMPER);
         turretTrimIncreaseButton.whenPressed(new TurretIncreaseCommand(turret));
 
         // turret trim decrease
-        GamepadButton turretTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.X);
+        GamepadButton turretTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.LEFT_BUMPER);
         turretTrimDecreaseButton.whenPressed(new TurretDecreaseCommand(turret));
 
+        // stop turret
+        turretTrimIncreaseButton.whenReleased(new TurretStopCommand(turret));
+        turretTrimDecreaseButton.whenReleased(new TurretStopCommand(turret));
+
+
+        // turret trim w reset increase
+        GamepadButton turretTrimIncreaseWResetButton = new GamepadButton(driver2, GamepadKeys.Button.B);
+        turretTrimIncreaseWResetButton.whenPressed(new TurretIncreaseCommand(turret));
+
+        // turret trim w reset decrease
+        GamepadButton turretTrimDecreaseWResetButton = new GamepadButton(driver2, GamepadKeys.Button.X);
+        turretTrimDecreaseWResetButton.whenPressed(new TurretDecreaseCommand(turret));
+
         // turret reset reading of angle (runs after either trim have occured)
-        turretTrimIncreaseButton.whenReleased(new TurretSetZeroCommand(turret));
-        turretTrimDecreaseButton.whenReleased(new TurretSetZeroCommand(turret));
+        turretTrimIncreaseWResetButton.whenReleased(new TurretSetZeroCommand(turret));
+        turretTrimDecreaseWResetButton.whenReleased(new TurretSetZeroCommand(turret));
     }
 }

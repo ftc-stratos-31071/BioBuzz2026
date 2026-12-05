@@ -33,7 +33,7 @@ public class TurretSubsystem extends SubsystemBase {
     // =====================================================================================================
 
     // The raw encoder angle (0..360, shown as "turret raw angle" in Panels) when the turret points at the robot front.
-    public static double FRONT_RAW_DEG = 154.3;
+    public static double FRONT_RAW_DEG = 100.6;
     // +1 if the raw encoder angle INCREASES when the turret rotates counter-clockwise (seen from above), -1 if it
     // DECREASES. Flip this if "turret angle" goes the wrong way when you rotate the turret by hand.
     public static double ENCODER_SIGN = 1;
@@ -48,7 +48,7 @@ public class TurretSubsystem extends SubsystemBase {
     public static double GAP_RESET_SEC = 1.0;
     // The turret physically can't be past its limits. If the computed angle is more than this many degrees beyond them,
     // we assume the turn count is wrong and stop driving the turret (see angleValid).
-    public static double RANGE_MARGIN_DEG = 5.0;
+    public static double RANGE_MARGIN_DEG = 25.0;
 
     // +1 if positive servo power rotates the turret counter-clockwise (seen from above), -1 if clockwise
     public static double OUTPUT_SIGN = -1;
@@ -59,11 +59,11 @@ public class TurretSubsystem extends SubsystemBase {
     // =====================================================================================================
     // CONTROL GAINS (degrees in, servo power out). Start at 0 and raise them following the tuning guide.
     // =====================================================================================================
-    public static double kP = 0.008;
-    public static double kD = 0.001;
-    public static double kS = 0.06;            // small static-friction boost, if the turret stalls just short of the target
+    public static double kP = 0.0125;
+    public static double kD = 0.0007;
+    public static double kS = 0.05;            // small static-friction boost, if the turret stalls just short of the target
     public static double MAX_POWER = 4.8;     // keep low for first bring-up
-    public static double DEADBAND_DEG = 2;  // inside this error the turret stops driving, to avoid jitter
+    public static double DEADBAND_DEG = 1;  // inside this error the turret stops driving, to avoid jitter
     // false = send 0 power (the turret stops being driven; it does NOT actively hold position). This is different from
     // turning off auto-aim in AutoAimSubsystem, which leaves the turret under manual/Panels control instead.
     public static boolean ENABLED = true;

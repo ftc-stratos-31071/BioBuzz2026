@@ -21,13 +21,13 @@ public class ShooterSubsystem extends SubsystemBase {
 
     // PIDF variables for flywheel:
     @Sorter(sort = 0)
-    public static double kP = 0.0004;
+    public static double kP = 0.0011;
     @Sorter(sort = 1)
     public static double kI = 0;
     @Sorter(sort = 2)
     public static double kD = 0.001;
     @Sorter(sort = 3)
-    public static double kF = 0.000185;
+    public static double kF = 0.000199;
     public static double NOMINAL_VOLTAGE = 12.5;
     private final VoltageSensor voltageSensor;
     private double integral = 0;

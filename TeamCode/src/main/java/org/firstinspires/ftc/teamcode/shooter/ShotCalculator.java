@@ -65,7 +65,11 @@ public class ShotCalculator {
         sol.bearingRad = Math.atan2(dy, dx);
         sol.relativeAngleRad = LocalizationSubsystem.wrapRad(sol.bearingRad - headingRad);
 //        sol.rpm = interpolate(sol.distanceIn);
-        sol.rpm = (sol.distanceIn * 12.148) + 2876;
+//        sol.rpm = (sol.distanceIn * 12.148) + 2876; // old linear fit
+        // cubic fit of the new shot data (tested 34.8-55.9 in). distance is clamped to that range
+        // because the curve drops off fast outside it (goes negative past ~75 in)
+        double d = Math.max(34.8, Math.min(55.9, sol.distanceIn));
+        sol.rpm = -0.200327 * d * d * d + 27.87957 * d * d - 1260.89097 * d + 21886.4016;
         return sol;
     }
 

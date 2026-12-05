@@ -1,12 +1,17 @@
 package org.firstinspires.ftc.teamcode.auto;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
 // exported from the Pedro visualizer (v2.0.0)
+@Configurable
 public class AutoPaths {
+
+    // how far to stop back from the bottom flower so the ramp clears it (inches, bigger = further away)
+    public static double FLOWER_BACKOFF_IN = 3;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -15,7 +20,7 @@ public class AutoPaths {
     public final Pose point2 = poseFactory.of(129, 136, 0);
     public final Pose point2Control1 = poseFactory.of(88, 136, 0);
     public final Pose point3Start = poseFactory.of(129, 136, 0);
-    public final Pose point3 = poseFactory.of(97, 17, -90);
+    public final Pose point3 = poseFactory.of(97, 17 + FLOWER_BACKOFF_IN, -90);
     public final Pose point3Control1 = poseFactory.of(128, 70, 0);
     public final Pose point4 = poseFactory.of(127, 36, -136.9749);
     public final Pose point4Control1 = poseFactory.of(112, 22, 0);

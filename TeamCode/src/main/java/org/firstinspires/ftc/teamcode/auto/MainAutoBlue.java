@@ -90,12 +90,15 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 2. slowly intake the corner balls
+                // 2. intake the corner balls: full speed to near the corner, then ramp down + slow
                 new IntakeOnCommand(intake),
                 new TransferAssistOnCommand(transfer),
+                new FollowPathCommand(follower, paths.toCorner()),
+                new RampDownCommand(ramp),
                 new FollowPathCommand(follower,
                         paths.collect().with(Constants.foresightConfig.maxPathSpeed.at(COLLECT_SPEED))),
                 new WaitCommand(INTAKE_MS),
+                new RampUpCommand(ramp),
                 new IntakeOffCommand(intake),
                 new TransferAssistOffCommand(transfer),
 

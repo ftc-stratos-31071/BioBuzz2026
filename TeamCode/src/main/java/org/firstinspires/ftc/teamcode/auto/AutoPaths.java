@@ -12,6 +12,8 @@ public class AutoPaths {
 
     // how far to stop back from the bottom flower so the ramp clears it (inches, bigger = further away)
     public static double FLOWER_BACKOFF_IN = 3;
+    // only the last this-many inches before the corner balls are driven slowly
+    public static double SLOW_LAST_IN = 14;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -25,9 +27,17 @@ public class AutoPaths {
     public final Pose point4 = poseFactory.of(127, 36, -136.9749);
     public final Pose point4Control1 = poseFactory.of(112, 22, 0);
 
-    // start -> corner balls, straight along the wall (driven slowly, see MainAutoBlue)
+    // where the slow part starts (SLOW_LAST_IN before the corner balls)
+    public final Pose slowStart = poseFactory.of(point2.x() - SLOW_LAST_IN, point2.y(), 0);
+
+    // start -> just before the corner balls, full speed along the wall
+    public Path toCorner() {
+        return Paths.line(start, slowStart).constant(point2);
+    }
+
+    // last bit into the corner balls (driven slowly, see MainAutoBlue)
     public Path collect() {
-        return Paths.line(start, point2).constant(point2);
+        return Paths.line(slowStart, point2).constant(point2);
     }
 
     // curve down to the bottom flower

@@ -17,14 +17,17 @@ public class ParkAuto extends LinearOpMode {
     public void runOpMode() {
         PoseFactory poseFactory = PoseFactory.degrees();
 
-        Pose start = poseFactory.of(83.3, 134, 270);    // same spot as Main Auto, but facing the field (back against the top wall)
-        Pose control = poseFactory.of(128, 110, 270);   // pulls the curve right, around the hive
-        Pose park = poseFactory.of(129, 36, 270);       // partly in the loading zone, off the wall
+        // start = where we place it (from the visualizer screenshot): back on the wall, facing the field
+        // drives up the left side (clear of the hive and the left-wall flower) into the loading zone.
+        // everything is relative to the start, so it works the same on either alliance.
+        Pose start = poseFactory.of(57, 8, 90);
+        Pose control = poseFactory.of(24, 50, 90);    // bends the path left, away from the hive
+        Pose park = poseFactory.of(13, 109, 90);      // ~3 in into the loading zone, ~7 in off the wall
 
         Follower follower = Constants.create(hardwareMap);
         follower.setPose(start);
 
-        // faces 270 the whole way, no turning
+        // no turning
         Path toPark = Paths.curve(start, control, park).constant(park);
 
         waitForStart();

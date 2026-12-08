@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.turret.*;
 public class WaitShootParkAuto extends CommandOpMode {
 
     // start: exact opposite of Main Auto's start (bottom wall instead of top wall)
-    public static double START_X = 83.3, START_Y = 8, START_HEADING = 0;
+    public static double START_X = 83.3, START_Y = 6.25, START_HEADING = 0; // y = half the 12.5 in width
     // park: a few inches off the wall and away from the flower, turned 90 deg (bigger y = further off the wall)
     public static double PARK_X = 80, PARK_Y = 16, PARK_HEADING = 90;
 

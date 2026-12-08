@@ -8,11 +8,6 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.localization.LocalizationSubsystem;
 
-// LEAVE + PARK backup auto.
-// PLACE: back of the robot against the side wall, right next to the loading zone,
-//        with the loading zone on the robot's LEFT (robot just outside the zone line, not touching it).
-// DOES:  1) drives forward off the wall, 2) slides left into the loading zone, then stops.
-// distances are measured with the Pinpoint (x = forward, y = left), each step has a timeout for safety.
 @Configurable
 @Autonomous(name = "Park Only", group = "Auto")
 public class ParkAuto extends LinearOpMode {

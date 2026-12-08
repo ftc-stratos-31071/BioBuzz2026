@@ -5,9 +5,9 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
-import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.util.Timing;
@@ -21,8 +21,8 @@ import org.firstinspires.ftc.teamcode.shooter.*;
 import org.firstinspires.ftc.teamcode.transfer.*;
 import org.firstinspires.ftc.teamcode.turret.*;
 
-// BLUE auto: shoot preloads -> corner balls -> bottom flower (shoot, ramp pull, shoot) -> park
-// robot starts sideways against the top wall (start pose in AutoPaths), intake facing the corner, turret turned 90 deg right (at the goal)
+// BLUE auto (works on red too, mirrored start): shoot preloads -> right flower (pull) -> bottom flower (shoot, pull, shoot) -> park
+// robot starts sideways against the top wall (start pose in AutoPaths), intake facing right, turret turned 90 deg right (at the goal)
 @Configurable
 @Autonomous(name = "Main Auto BLUE", group = "Auto")
 public class MainAutoBlue extends CommandOpMode {
@@ -41,14 +41,18 @@ public class MainAutoBlue extends CommandOpMode {
     public static long SPIN_UP_MS = 1500;
     public static long FEED_MS = 2500;
     public static long INTAKE_MS = 1500;
-    public static long RAMP_MS = 1500;
-    public static long GO_PARK_MS = 25000;
+    public static long RAMP_DOWN_MS = 500;  // let the ramp drop onto the flower before backing off
+    public static long AFTER_PULL_MS = 1000; // keep intaking after backing off
+
+    // speeds at the flowers (fraction of top speed, lower = slower)
+    public static double FLOWER_IN_SPEED = 0.5;
+    public static double FLOWER_PULL_SPEED = 0.3;
 
     // turret starts already pointed at the goal: 90 deg to the right
     public static double TURRET_START_DEG = -90;
 
-    // speed cap while collecting the corner balls, as a fraction of top speed (0 to 1, lower = slower)
-    public static double COLLECT_SPEED = 0.3;
+    // park spot, picked with the dpad during INIT (up = top of loading zone, down = bottom)
+    private boolean parkTop = true;
 
     private Follower follower;
     private Localizer localizer;
@@ -90,18 +94,12 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 2. intake the corner balls: full speed to near the corner, then slow (ramp stays up)
-                new IntakeOnCommand(intake),
-                new TransferAssistOnCommand(transfer),
-                new FollowPathCommand(follower, paths.toCorner()),
-                new FollowPathCommand(follower,
-                        paths.collect().with(Constants.foresightConfig.maxPathSpeed.at(COLLECT_SPEED))),
-                new WaitCommand(INTAKE_MS),
-                new IntakeOffCommand(intake),
-                new TransferAssistOffCommand(transfer),
+                // 2. right-wall flower: drive in, ramp down, back off slowly to pull the balls
+                new FollowPathCommand(follower, paths.path1()),
+                pullFlower(paths.rightIn(), paths.rightOut(), ramp, intake, transfer),
 
-                // 3. drive to the bottom flower and shoot the corner balls
-                new FollowPathCommand(follower, paths.path3()),
+                // 3. drive to the bottom flower and shoot the right flower's balls
+                new FollowPathCommand(follower, paths.path2()),
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
@@ -109,16 +107,10 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 4. pull the flower with the ramp and intake
-                new RampDownCommand(ramp),
-                new IntakeOnCommand(intake),
-                new TransferAssistOnCommand(transfer),
-                new WaitCommand(RAMP_MS),
-                new RampUpCommand(ramp),
-                new IntakeOffCommand(intake),
-                new TransferAssistOffCommand(transfer),
+                // 4. bottom flower: drive in, ramp down, back off slowly to pull the balls
+                pullFlower(paths.bottomIn(), paths.bottomOut(), ramp, intake, transfer),
 
-                // 5. shoot the flower balls
+                // 5. shoot the bottom flower's balls
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
@@ -127,18 +119,40 @@ public class MainAutoBlue extends CommandOpMode {
                 new DoorCloseCommand(door),
 
                 // 6. park
-                new FollowPathCommand(follower, paths.path4())
+                new ParkPathCommand(follower, paths, () -> parkTop)
         );
 
         schedule(new SequentialCommandGroup(
-                // stop whatever we're doing at 25 s
-                new ParallelRaceGroup(mainAuto, new WaitCommand(GO_PARK_MS)),
-                // then make sure we're parked (tiny move if already there)
-                new TransferOffCommand(transfer, intake),
-                new DoorCloseCommand(door),
-                new GoParkCommand(follower, localizer, paths.point4),
+                mainAuto,
                 new ShootCommand(shooter) // flywheel off
         ));
+    }
+
+    // drive in to a flower, drop the ramp, back off slowly with the ramp down + intake on, then ramp up
+    private SequentialCommandGroup pullFlower(Path in, Path out, RampSubsystem ramp,
+                                              IntakeSubsystem intake, TransferSubsystem transfer) {
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, in.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_IN_SPEED))),
+                new RampDownCommand(ramp),
+                new IntakeOnCommand(intake),
+                new TransferAssistOnCommand(transfer),
+                new WaitCommand(RAMP_DOWN_MS),
+                new FollowPathCommand(follower, out.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PULL_SPEED))),
+                new WaitCommand(AFTER_PULL_MS),
+                new RampUpCommand(ramp),
+                new IntakeOffCommand(intake),
+                new TransferAssistOffCommand(transfer)
+        );
+    }
+
+    // runs over and over during INIT: pick the park spot
+    @Override
+    public void initialize_loop() {
+        if (gamepad1.dpad_up) parkTop = true;
+        if (gamepad1.dpad_down) parkTop = false;
+        telemetry.addData("PARK", parkTop ? "TOP of loading zone" : "BOTTOM of loading zone");
+        telemetry.addData("change", "dpad up = top, dpad down = bottom");
+        telemetry.update();
     }
 
     @Override

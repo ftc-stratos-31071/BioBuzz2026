@@ -125,29 +125,25 @@ public class MainTeleOp extends CommandOpMode {
         GamepadButton rpmTrimResetButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_DOWN);
         rpmTrimResetButton.whenPressed(new ResetTrimCommand(shooter));
 
-        // turret trim increase
+        // turret manual movement increase
         GamepadButton turretTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.RIGHT_BUMPER);
         turretTrimIncreaseButton.whenPressed(new TurretIncreaseCommand(turret));
 
-        // turret trim decrease
+        // turret manual movement decrease
         GamepadButton turretTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.LEFT_BUMPER);
         turretTrimDecreaseButton.whenPressed(new TurretDecreaseCommand(turret));
 
-        // stop turret
+        // stop turret after manual movements on release of movement buttons
         turretTrimIncreaseButton.whenReleased(new TurretStopCommand(turret));
         turretTrimDecreaseButton.whenReleased(new TurretStopCommand(turret));
 
 
-        // turret trim w reset increase
-        GamepadButton turretTrimIncreaseWResetButton = new GamepadButton(driver2, GamepadKeys.Button.B);
-        turretTrimIncreaseWResetButton.whenPressed(new TurretIncreaseCommand(turret));
+        // turret encoder count increase
+        GamepadButton turretEncoderCountIncrease = new GamepadButton(driver2, GamepadKeys.Button.B);
+        turretEncoderCountIncrease.whenPressed(new InstantCommand(() -> {turret.addEncoderTurn();}));
 
-        // turret trim w reset decrease
-        GamepadButton turretTrimDecreaseWResetButton = new GamepadButton(driver2, GamepadKeys.Button.X);
-        turretTrimDecreaseWResetButton.whenPressed(new TurretDecreaseCommand(turret));
-
-        // turret reset reading of angle (runs after either trim have occured)
-        turretTrimIncreaseWResetButton.whenReleased(new TurretSetZeroCommand(turret));
-        turretTrimDecreaseWResetButton.whenReleased(new TurretSetZeroCommand(turret));
+        // turret encoder count decrease
+        GamepadButton turretEncoderCountDecrease = new GamepadButton(driver2, GamepadKeys.Button.X);
+        turretEncoderCountDecrease.whenPressed(new InstantCommand(() -> {turret.subtractEncoderTurn();}));
     }
 }

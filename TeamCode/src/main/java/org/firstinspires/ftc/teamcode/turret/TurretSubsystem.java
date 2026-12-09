@@ -94,12 +94,11 @@ public class TurretSubsystem extends SubsystemBase {
     // --- state for the encoder unwrapping (everything readAngleDeg() needs to remember between calls) ---
     private double unwrappedEncDeg = 0;        // running encoder angle with the turn count included (can be < 0 or > 360)
     private double lastRawDeg = 0;             // previous raw reading, to measure how far the encoder moved
-    private double lastReadSec = 0;            // when we last read, to detect long gaps
+
     // where the turret is when the OpMode starts (0 = front). Auto can change it; teleop leaves it at 0.
     private double startAngleDeg = 0;
     private boolean haveReading = false;       // false until the first read has set up the turn count
     private boolean reinitialized = false;     // set when the turn count was (re)started, so periodic() can hold position
-    private boolean angleValid = true;         // false if the computed angle is impossible (turn count probably wrong)
 
     public TurretSubsystem(final HardwareMap hMap, final String servoNameR, final String servoNameL, final String encoderName) {
         servoR = new CRServoEx(hMap, servoNameR);
@@ -133,11 +132,6 @@ public class TurretSubsystem extends SubsystemBase {
         return Math.abs(targetAngleDeg - measuredAngleDeg) <= toleranceDeg;
     }
 
-    /** false means the angle reading is impossible (the turn count is probably wrong) and the turret has been stopped. */
-    public boolean isAngleValid() {
-        return angleValid;
-    }
-
     @Override
     public void periodic() {
         measuredAngleDeg = readAngleDeg();
@@ -152,11 +146,11 @@ public class TurretSubsystem extends SubsystemBase {
         }
 
         // stop driving if disabled, or if the angle is impossible (a wrong angle could drive the turret into a hard stop)
-        if (!ENABLED || !angleValid) {
+        if (!ENABLED) {
             setServoPower(0);
             powerOut = 0;
             hasLast = false;
-            sendTelemetry();
+//            sendTelemetry();
             return;
         }
 
@@ -165,7 +159,7 @@ public class TurretSubsystem extends SubsystemBase {
             setServoPower(MANUAL_POWER);
             powerOut = MANUAL_POWER;
             hasLast = false;
-            sendTelemetry();
+//            sendTelemetry();
             return;
         }
 
@@ -194,7 +188,7 @@ public class TurretSubsystem extends SubsystemBase {
 
         powerOut = u;
         setServoPower(u * OUTPUT_SIGN);
-        sendTelemetry();
+//        sendTelemetry();
     }
 
     /**
@@ -219,10 +213,9 @@ public class TurretSubsystem extends SubsystemBase {
     private double readAngleDeg() {
         // 1. voltage -> raw encoder angle
         rawAngleDeg = encoder.getVoltage() / ENCODER_MAX_VOLTS * 360.0;
-        double now = System.nanoTime() / 1e9;
 
         // 2. unwrap
-        if (!haveReading || now - lastReadSec > GAP_RESET_SEC) {
+        if (!haveReading) {
             // startup guess: take the turn that puts the turret closest to the front
             double expectedEncDeg = FRONT_RAW_DEG + ENCODER_SIGN * startAngleDeg * ENCODER_TURNS_PER_TURRET_TURN;
             unwrappedEncDeg = expectedEncDeg + TurretAimPlanner.wrap180(rawAngleDeg - expectedEncDeg);
@@ -234,14 +227,9 @@ public class TurretSubsystem extends SubsystemBase {
             unwrappedEncDeg += TurretAimPlanner.wrap180(rawAngleDeg - lastRawDeg);
         }
         lastRawDeg = rawAngleDeg;
-        lastReadSec = now;
 
         // 3. encoder degrees -> turret degrees
         double turretDeg = ENCODER_SIGN * (unwrappedEncDeg - FRONT_RAW_DEG) / ENCODER_TURNS_PER_TURRET_TURN;
-
-        // 4. sanity check against the turret's physical range
-        angleValid = turretDeg >= TurretAimPlanner.MIN_LIMIT_DEG - RANGE_MARGIN_DEG
-                && turretDeg <= TurretAimPlanner.MAX_LIMIT_DEG + RANGE_MARGIN_DEG;
 
         return turretDeg;
     }
@@ -257,7 +245,6 @@ public class TurretSubsystem extends SubsystemBase {
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle", measuredAngleDeg);
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret target", targetAngleDeg);
         PanelsTelemetry.INSTANCE.getTelemetry().addData("turret power", powerOut);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle valid (1/0)", angleValid ? 1 : 0);
         PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
@@ -269,5 +256,15 @@ public class TurretSubsystem extends SubsystemBase {
 
     public void reset() { // gets called after manually rotated by driver 2, causes the computer to reset the angle (assuming the turret is close to the front after the user is done)
         haveReading = false;
+    }
+
+    public void addEncoderTurn() { // fixes problem caused by encoder:turret rotation ratio of it getting off by an entire coder turn
+        unwrappedEncDeg +=  360.0 * ENCODER_SIGN;
+        reinitialized = true; // make next loop skip a loop so that everything is recalculated using NEW measured angle, not the measured angle calculated with the old encoder count
+    }
+
+    public void subtractEncoderTurn() {
+        unwrappedEncDeg -=  360.0 * ENCODER_SIGN;
+        reinitialized = true;
     }
 }

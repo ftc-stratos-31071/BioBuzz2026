@@ -7,6 +7,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
@@ -19,25 +20,28 @@ import org.firstinspires.ftc.teamcode.shooter.*;
 import org.firstinspires.ftc.teamcode.transfer.*;
 import org.firstinspires.ftc.teamcode.turret.*;
 
-// simple auto on the other side: wait for our alliance partner, shoot the preloads, turn + park
-// robot starts sideways against the bottom wall (START pose), turret facing forward
+// wait for partner to tip, shoot preloads, park. setup: sideways against the bottom wall
+// INIT: dpad left/right = wait -/+ 1 s, dpad up/down = park top/bottom
 @Configurable
 @Autonomous(name = "Wait Shoot Park", group = "Auto")
 public class WaitShootParkAuto extends CommandOpMode {
 
-    // start: exact opposite of Main Auto's start (bottom wall instead of top wall)
-    public static double START_X = 83.3, START_Y = 6.25, START_HEADING = 0; // y = half the 12.5 in width
-    // park: a few inches off the wall and away from the flower, turned 90 deg (bigger y = further off the wall)
-    public static double PARK_X = 129, PARK_Y = 26, PARK_HEADING = 0;
+    public static double START_X = 83.3, START_Y = 6.25, START_HEADING = 0;
+    public static double PARK_X = 129, PARK_HEADING = 0;
+    public static double PARK_TOP_Y = 36;    // above ~38 gets close to the hive
+    public static double PARK_BOTTOM_Y = 26;
 
-    // shooting: fixed turret angle + rpm, no auto-aim (turret: 0 = front, + = left, - = right)
+    // fixed aim (turret: + = left)
     public static double TURRET_DEG = 90;
     public static double RPM = 3450;
 
-    public static long WAIT_MS = 500; // wait for our partner to tip the hive first, 17500
+    public static long WAIT_MS = 500;
     public static long SPIN_UP_MS = 1500;
     public static long DOOR_OPEN_MS = 200;
     public static long FEED_MS = 2500;
+
+    private long waitMs;
+    private boolean parkTop = true;
 
     private Follower follower;
     private Localizer localizer;
@@ -51,16 +55,14 @@ public class WaitShootParkAuto extends CommandOpMode {
 
         PoseFactory pf = PoseFactory.degrees();
         Pose start = pf.of(START_X, START_Y, START_HEADING);
-        Pose park = pf.of(START_X, PARK_Y, PARK_HEADING);
-        Pose park2 = pf.of(PARK_X, PARK_Y, PARK_HEADING);
-
+        waitMs = WAIT_MS;
 
         localizer = Constants.localizer(hardwareMap);
         follower = new Follower(localizer, Constants.drivetrain(hardwareMap), Constants.algorithm());
         follower.setPose(start);
 
         shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
-        if (shooter.isRunning()) shooter.toggleMotor(); // make sure it starts off (it's static)
+        if (shooter.isRunning()) shooter.toggleMotor();
         turret = new TurretSubsystem(hardwareMap, "turretRight", "turretLeft", "turretEncoder");
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap, "intake");
         DoorSubsystem door = new DoorSubsystem(hardwareMap, "door");
@@ -68,12 +70,12 @@ public class WaitShootParkAuto extends CommandOpMode {
         door.close();
 
         schedule(new SequentialCommandGroup(
-                // 1. wait (flywheel spins up at the end of the wait)
-                new WaitCommand(Math.max(0, WAIT_MS - SPIN_UP_MS)),
+                // 1. wait
+                waitFor(() -> Math.max(0, waitMs - SPIN_UP_MS)),
                 new ShootCommand(shooter), // flywheel on
                 new WaitCommand(SPIN_UP_MS),
 
-                // 2. shoot the preloads
+                // 2. shoot
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
@@ -82,20 +84,62 @@ public class WaitShootParkAuto extends CommandOpMode {
                 new DoorCloseCommand(door),
                 new ShootCommand(shooter), // flywheel off
 
-                // 3. turn while moving a bit off the wall, then park
-                new FollowPathCommand(follower, Paths.line(start, park).linear(start, park)),
-                new FollowPathCommand(follower, Paths.line(park, park2).linear(park, park2))
+                // 3. park: up, then right
+                followLater(() -> {
+                    Pose up = pf.of(START_X, parkY(), PARK_HEADING);
+                    return Paths.line(start, up).linear(start, up);
+                }),
+                followLater(() -> {
+                    Pose up = pf.of(START_X, parkY(), PARK_HEADING);
+                    Pose park = pf.of(PARK_X, parkY(), PARK_HEADING);
+                    return Paths.line(up, park).linear(up, park);
+                })
         ));
+    }
+
+    private double parkY() {
+        return parkTop ? PARK_TOP_Y : PARK_BOTTOM_Y;
+    }
+
+    private boolean lastLeft, lastRight;
+
+    @Override
+    public void initialize_loop() {
+        if (gamepad1.dpad_right && !lastRight) waitMs += 1000;
+        if (gamepad1.dpad_left && !lastLeft) waitMs = Math.max(0, waitMs - 1000);
+        lastRight = gamepad1.dpad_right;
+        lastLeft = gamepad1.dpad_left;
+        if (gamepad1.dpad_up) parkTop = true;
+        if (gamepad1.dpad_down) parkTop = false;
+
+        telemetry.addData("WAIT", "%.1f s  (dpad left/right)", waitMs / 1000.0);
+        telemetry.addData("PARK", (parkTop ? "TOP" : "BOTTOM") + " of loading zone  (dpad up/down)");
+        telemetry.update();
+    }
+
+    // wait/path decided when the step starts, so the INIT choice is used
+    private CommandBase waitFor(java.util.function.LongSupplier ms) {
+        return new CommandBase() {
+            private long end;
+            @Override public void initialize() { end = System.currentTimeMillis() + ms.getAsLong(); }
+            @Override public boolean isFinished() { return System.currentTimeMillis() >= end; }
+        };
+    }
+
+    private CommandBase followLater(java.util.function.Supplier<com.pedropathing.paths.Path> path) {
+        return new CommandBase() {
+            @Override public void initialize() { follower.follow(path.get()); }
+            @Override public boolean isFinished() { return follower.atParametricEnd(); }
+        };
     }
 
     @Override
     public void run() {
         follower.update();
-        aim(); // fixed turret angle + rpm
+        aim();
         super.run();
     }
 
-    // fixed aim, no auto-aim
     private void aim() {
         turret.setAimAngleDeg(TURRET_DEG);
         shooter.setTargetRPM(RPM);

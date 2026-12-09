@@ -23,7 +23,7 @@ public class HiveTargetSelector {
     // measured from wherever you zero (0 only if you zero at the field's center line).
     public static double SPLIT_Y = 72; // middle of the 144 in field
     // The side only flips once the robot is this far past SPLIT_Y (total band width, inches). 0 = flip exactly at SPLIT_Y.
-    public static double HYSTERESIS_IN = 4;
+    public static double HYSTERESIS_IN = 10;
     // -----------------------------------------------
 
     private Side side = Side.LOW_Y;

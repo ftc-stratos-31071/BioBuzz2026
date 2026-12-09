@@ -6,47 +6,72 @@ import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
-// exported from the Pedro visualizer (v2.0.0)
+// made in the Pedro visualizer (autoo.pp.json)
+// start -> right-wall flower -> bottom flower -> park
 @Configurable
 public class AutoPaths {
 
-    // how far to stop back from the bottom flower so the ramp clears it (inches, bigger = further away)
-    public static double FLOWER_BACKOFF_IN = 3;
-    // only the last this-many inches before the corner balls are driven slowly
-    public static double SLOW_LAST_IN = 14;
+    // flower distances, measured from the WALL to the FRONT of the robot (inches)
+    public static double FLOWER_CLOSE_IN = 4;  // drive in this close, ramp goes down here
+    public static double FLOWER_BACK_IN = 13;  // then back off to here with the ramp down (pulls the balls)
+    public static double HALF_LENGTH_IN = 8;   // robot is 16 in long
+
+    // two park spots in the loading zone, picked with the dpad during INIT (numbers can also be changed in Panels)
+    public static double PARK_X = 130;
+    public static double PARK_TOP_Y = 44;    // top part of the loading zone
+    public static double PARK_BOTTOM_Y = 28; // bottom part of the loading zone
+    public static double PARK_HEADING = -137;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    // sideways along the top wall, intake facing the corner balls
-    public final Pose start = poseFactory.of(83.3, 136, 0);
-    public final Pose point2 = poseFactory.of(131, 136, 0);
-    public final Pose point2Control1 = poseFactory.of(88, 136, 0);
-    public final Pose point3Start = poseFactory.of(129, 136, 0);
-    public final Pose point3 = poseFactory.of(97, 17 + FLOWER_BACKOFF_IN, -90);
-    public final Pose point3Control1 = poseFactory.of(128, 70, 0);
-    public final Pose point4 = poseFactory.of(127, 44, -136.9749);
-    public final Pose point4Control1 = poseFactory.of(112, 22, 0);
-
-    // where the slow part starts (SLOW_LAST_IN before the corner balls)
-    public final Pose slowStart = poseFactory.of(point2.x() - SLOW_LAST_IN, point2.y(), 0);
-
-    // start -> just before the corner balls, full speed along the wall
-    public Path toCorner() {
-        return Paths.line(start, slowStart).constant(point2);
-    }
-
-    // last bit into the corner balls (driven slowly, see MainAutoBlue)
-    public Path collect() {
-        return Paths.line(slowStart, point2).constant(point2);
-    }
-
-    // curve down to the bottom flower
-    public Path path3() {
-        return Paths.curve(point3Start, point3Control1, point3).linear(point3Start, point3);
-    }
-
+    // sideways against the top wall, intake facing right
+    public final Pose start = poseFactory.of(83.3, 137.75, 0); // y = 144 - half the 12.5 in width
+    // right-wall flower (wall at x = 144), robot facing it (heading 0)
+    public final Pose rightBack = poseFactory.of(144 - FLOWER_BACK_IN - HALF_LENGTH_IN, 96, 0);
+    public final Pose rightClose = poseFactory.of(144 - FLOWER_CLOSE_IN - HALF_LENGTH_IN, 96, 0);
+    // bottom flower (wall at y = 0), robot facing it (heading -90)
+    public final Pose bottomFlowerControl = poseFactory.of(126, 40, 0);
+    public final Pose bottomBack = poseFactory.of(97, FLOWER_BACK_IN + HALF_LENGTH_IN, -90);
+    public final Pose bottomClose = poseFactory.of(97, FLOWER_CLOSE_IN + HALF_LENGTH_IN, -90);
     // park partly in the loading zone
-    public Path path4() {
-        return Paths.curve(point3, point4Control1, point4).reverseTangent();
+    public final Pose parkControl = poseFactory.of(112, 22, 0);
+
+    // path 1: start -> in front of the right-wall flower (straight, keeps facing right)
+    public Path path1() {
+        return Paths.line(start, rightBack).constant(rightBack);
+    }
+
+    // drive in to the right flower / back off from it
+    public Path rightIn() {
+        return Paths.line(rightBack, rightClose).constant(rightClose);
+    }
+
+    public Path rightOut() {
+        return Paths.line(rightClose, rightBack).constant(rightBack);
+    }
+
+    // path 2: right flower -> in front of the bottom flower (curves wide of the hive, turns 0 -> -90)
+    public Path path2() {
+        return Paths.curve(rightBack, bottomFlowerControl, bottomBack).linear(rightBack, bottomBack);
+    }
+
+    // drive in to the bottom flower / back off from it
+    public Path bottomIn() {
+        return Paths.line(bottomBack, bottomClose).constant(bottomClose);
+    }
+
+    public Path bottomOut() {
+        return Paths.line(bottomClose, bottomBack).constant(bottomBack);
+    }
+
+    // park spot: top or bottom of the loading zone
+    public Pose park(boolean top) {
+        return poseFactory.of(PARK_X, top ? PARK_TOP_Y : PARK_BOTTOM_Y, PARK_HEADING);
+    }
+
+    // path 3: bottom flower -> park (turns -90 -> -137)
+    public Path path3(boolean top) {
+        Pose park = park(top);
+        return Paths.curve(bottomBack, parkControl, park).linear(bottomBack, park);
     }
 }

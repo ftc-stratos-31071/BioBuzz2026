@@ -28,13 +28,13 @@ public class WaitShootParkAuto extends CommandOpMode {
     // start: exact opposite of Main Auto's start (bottom wall instead of top wall)
     public static double START_X = 83.3, START_Y = 8, START_HEADING = 0;
     // park: a few inches off the wall and away from the flower, turned 90 deg (bigger y = further off the wall)
-    public static double PARK_X = 80, PARK_Y = 16, PARK_HEADING = 90;
+    public static double PARK_X = 129, PARK_Y = 26, PARK_HEADING = 0;
 
     // shooting: fixed turret angle + rpm, no auto-aim (turret: 0 = front, + = left, - = right)
     public static double TURRET_DEG = 90;
-    public static double RPM = 3300;
+    public static double RPM = 3450;
 
-    public static long WAIT_MS = 17500; // wait for our partner to tip the hive first
+    public static long WAIT_MS = 500; // wait for our partner to tip the hive first, 17500
     public static long SPIN_UP_MS = 1500;
     public static long DOOR_OPEN_MS = 200;
     public static long FEED_MS = 2500;
@@ -51,7 +51,9 @@ public class WaitShootParkAuto extends CommandOpMode {
 
         PoseFactory pf = PoseFactory.degrees();
         Pose start = pf.of(START_X, START_Y, START_HEADING);
-        Pose park = pf.of(PARK_X, PARK_Y, PARK_HEADING);
+        Pose park = pf.of(START_X, PARK_Y, PARK_HEADING);
+        Pose park2 = pf.of(PARK_X, PARK_Y, PARK_HEADING);
+
 
         localizer = Constants.localizer(hardwareMap);
         follower = new Follower(localizer, Constants.drivetrain(hardwareMap), Constants.algorithm());
@@ -81,7 +83,8 @@ public class WaitShootParkAuto extends CommandOpMode {
                 new ShootCommand(shooter), // flywheel off
 
                 // 3. turn while moving a bit off the wall, then park
-                new FollowPathCommand(follower, Paths.line(start, park).linear(start, park))
+                new FollowPathCommand(follower, Paths.line(start, park).linear(start, park)),
+                new FollowPathCommand(follower, Paths.line(park, park2).linear(park, park2))
         ));
     }
 

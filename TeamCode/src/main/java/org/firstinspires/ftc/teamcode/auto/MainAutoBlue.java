@@ -48,7 +48,7 @@ public class MainAutoBlue extends CommandOpMode {
     public static double TURRET_START_DEG = -90;
 
     // speed cap while collecting the corner balls, as a fraction of top speed (0 to 1, lower = slower)
-    public static double COLLECT_SPEED = 0.3;
+    public static double COLLECT_SPEED = 0.2;
 
     private Follower follower;
     private Localizer localizer;
@@ -86,11 +86,13 @@ public class MainAutoBlue extends CommandOpMode {
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
+                new RampUpCommand(ramp),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
                 // 2. intake the corner balls: full speed to near the corner, then slow (ramp stays up)
+
                 new IntakeOnCommand(intake),
                 new TransferAssistOnCommand(transfer),
                 new FollowPathCommand(follower, paths.toCorner()),
@@ -120,7 +122,7 @@ public class MainAutoBlue extends CommandOpMode {
 
                 // 5. shoot the flower balls
                 new DoorOpenCommand(door),
-                new WaitCommand(DOOR_OPEN_MS),
+                new WaitCommand(DOOR_OPEN_MS*10),
                 new TransferOnCommand(transfer, intake),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),

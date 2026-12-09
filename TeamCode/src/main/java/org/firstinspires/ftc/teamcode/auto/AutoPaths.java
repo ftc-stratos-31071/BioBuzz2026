@@ -19,12 +19,12 @@ public class AutoPaths {
 
     // sideways along the top wall, intake facing the corner balls
     public final Pose start = poseFactory.of(83.3, 136, 0);
-    public final Pose point2 = poseFactory.of(129, 136, 0);
+    public final Pose point2 = poseFactory.of(131, 136, 0);
     public final Pose point2Control1 = poseFactory.of(88, 136, 0);
     public final Pose point3Start = poseFactory.of(129, 136, 0);
     public final Pose point3 = poseFactory.of(97, 17 + FLOWER_BACKOFF_IN, -90);
     public final Pose point3Control1 = poseFactory.of(128, 70, 0);
-    public final Pose point4 = poseFactory.of(127, 36, -136.9749);
+    public final Pose point4 = poseFactory.of(127, 44, -136.9749);
     public final Pose point4Control1 = poseFactory.of(112, 22, 0);
 
     // where the slow part starts (SLOW_LAST_IN before the corner balls)

@@ -73,9 +73,9 @@ public class ShooterSubsystem extends SubsystemBase {
             timer.pause();
         }
 
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
-        PanelsTelemetry.INSTANCE.getTelemetry().update();
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
+//        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     public void toggleMotor() {

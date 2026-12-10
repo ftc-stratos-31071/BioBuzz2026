@@ -38,6 +38,7 @@ public class MainAutoBlue extends CommandOpMode {
     // waits (ms)
     public static long DOOR_OPEN_MS = 200;
     public static long SPIN_UP_MS = 1500;
+    public static long SETTLE_MS = 500;
     public static long FEED_MS = 2500;
     public static long INTAKE_MS = 1500;
     public static long RAMP_DOWN_MS = 500;
@@ -85,7 +86,7 @@ public class MainAutoBlue extends CommandOpMode {
         turret.setStartAngleDeg(TURRET_START_DEG);
         RampSubsystem ramp = new RampSubsystem(hardwareMap, "ramp");
         rampSub = ramp;
-        ramp.setRamp(true); // TESTING: ramp stays up the whole time
+        ramp.setRamp(true); // ramp starts up
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap, "intake");
         DoorSubsystem door = new DoorSubsystem(hardwareMap, "door");
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, "transfer");
@@ -109,6 +110,7 @@ public class MainAutoBlue extends CommandOpMode {
 
                 // 3. drive to bottom flower, shoot
                 new FollowPathCommand(follower, paths.path2()),
+                new WaitCommand(SETTLE_MS), // let the flywheel settle at the new rpm and the turret aim
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
@@ -117,20 +119,18 @@ public class MainAutoBlue extends CommandOpMode {
                 new DoorCloseCommand(door),
 
                 // 4. bottom flower
-                pullFlower(paths.bottomToDrop(), paths.bottomPush(), paths.bottomOut(), ramp, intake, transfer)
+                pullFlower(paths.bottomToDrop(), paths.bottomPush(), paths.bottomOut(), ramp, intake, transfer),
 
-                // TESTING: steps 1-4 run. uncomment below (and add the comma back above) for the full auto
+                // 5. shoot
+                new DoorOpenCommand(door),
+                new WaitCommand(DOOR_OPEN_MS*10),
+                new TransferOnCommand(transfer, intake),
+                new WaitCommand(FEED_MS),
+                new TransferOffCommand(transfer, intake),
+                new DoorCloseCommand(door),
 
-//                // 5. shoot
-//                new DoorOpenCommand(door),
-//                new WaitCommand(DOOR_OPEN_MS*10),
-//                new TransferOnCommand(transfer, intake),
-//                new WaitCommand(FEED_MS),
-//                new TransferOffCommand(transfer, intake),
-//                new DoorCloseCommand(door),
-
-//                // 6. park
-//                new ParkPathCommand(follower, paths, () -> parkTop)
+                // 6. park
+                new ParkPathCommand(follower, paths, () -> parkTop)
         );
 
         schedule(new SequentialCommandGroup(

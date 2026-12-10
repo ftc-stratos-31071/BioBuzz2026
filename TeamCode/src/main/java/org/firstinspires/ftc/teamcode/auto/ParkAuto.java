@@ -12,10 +12,10 @@ import org.firstinspires.ftc.teamcode.localization.LocalizationSubsystem;
 @Autonomous(name = "Park Only", group = "Auto")
 public class ParkAuto extends LinearOpMode {
 
-    public static double FORWARD_IN = 10;   // off the wall (LEAVE needs it not touching the wall)
-    public static double LEFT_IN = -100;    // no slide (step 2 ends right away)
+    public static double FORWARD_IN = 10;
+    public static double LEFT_IN = -100;    // -100 = no slide
     public static double POWER = 0.3;
-    public static long TIMEOUT_MS = 2000;  // per step, in case something goes wrong
+    public static long TIMEOUT_MS = 2000;
 
     private DcMotorEx fl, fr, bl, br;
 
@@ -25,7 +25,6 @@ public class ParkAuto extends LinearOpMode {
         fr = hardwareMap.get(DcMotorEx.class, "FR");
         bl = hardwareMap.get(DcMotorEx.class, "BL");
         br = hardwareMap.get(DcMotorEx.class, "BR");
-        // same directions as the drivetrain
         fl.setDirection(DcMotor.Direction.REVERSE);
         fr.setDirection(DcMotor.Direction.FORWARD);
         bl.setDirection(DcMotor.Direction.REVERSE);
@@ -69,7 +68,6 @@ public class ParkAuto extends LinearOpMode {
         }
     }
 
-    // forward = + forward, left = + strafe left (mecanum)
     private void drive(double forward, double left) {
         fl.setPower(forward - left);
         fr.setPower(forward + left);

@@ -7,6 +7,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 public class IntakeSubsystem extends SubsystemBase {
     private final Motor intake;
     public static double test = 0;
+    public static double INTAKE_POWER = 0.9;
 
     @Override
     public void periodic() {
@@ -19,7 +20,7 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
     public void setIntake(boolean power) { // toggle intake according to boolean "power"
-        if (power) intake.set(1);
+        if (power) intake.set(INTAKE_POWER);
         else intake.set(0);
     }
     public void setOuttake(boolean power) {

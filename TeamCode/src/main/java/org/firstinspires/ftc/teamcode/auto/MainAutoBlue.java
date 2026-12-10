@@ -21,39 +21,45 @@ import org.firstinspires.ftc.teamcode.shooter.*;
 import org.firstinspires.ftc.teamcode.transfer.*;
 import org.firstinspires.ftc.teamcode.turret.*;
 
-// BLUE auto (works on red too, mirrored start): shoot preloads -> right flower (pull) -> bottom flower (shoot, pull, shoot) -> park
-// robot starts sideways against the top wall (start pose in AutoPaths), intake facing right, turret turned 90 deg right (at the goal)
+// preloads -> right flower -> bottom flower -> park. works on red too (mirrored start)
+// setup: sideways against the top wall, turret turned 90 deg right
 @Configurable
 @Autonomous(name = "Main Auto BLUE", group = "Auto")
 public class MainAutoBlue extends CommandOpMode {
 
-    // blue hive cells in Pedro field coords {x, y} (red CAD cells mirrored across x = 72) - check these
+    // goal cells {x, y}
     public static double[] TARGET_HIGH_Y = {83, 89};
     public static double[] TARGET_LOW_Y = {83, 59};
     public static double SPLIT_Y = 72;
 
-    // flywheel rpm for each half (from the rpm table at those distances)
-    public static double RPM_HIGH_Y = 3360;
+    public static double RPM_HIGH_Y = 3450;
     public static double RPM_LOW_Y = 3300;
 
     // waits (ms)
-    public static long DOOR_OPEN_MS = 200; // same wait as teleop before feeding
+    public static long DOOR_OPEN_MS = 200;
     public static long SPIN_UP_MS = 1500;
     public static long FEED_MS = 2500;
     public static long INTAKE_MS = 1500;
-    public static long RAMP_DOWN_MS = 500;  // let the ramp drop onto the flower before backing off
-    public static long AFTER_PULL_MS = 1000; // keep intaking after backing off
+    public static long RAMP_DOWN_MS = 500;
+    public static long AFTER_PULL_MS = 1000;
 
-    // speeds at the flowers (fraction of top speed, lower = slower)
+    // flower speeds (0-1)
     public static double FLOWER_IN_SPEED = 0.5;
+    public static double FLOWER_PUSH_SPEED = 0.3;
     public static double FLOWER_PULL_SPEED = 0.3;
+    // max time for the push in / back off moves (ms)
+    public static long PUSH_MAX_MS = 1500;
+    public static long PULL_MAX_MS = 2500;
 
-    // turret starts already pointed at the goal: 90 deg to the right
     public static double TURRET_START_DEG = -90;
+    // turret aim correction in degrees (+ = left, - = right)
+    public static double AIM_OFFSET_DEG = 35;
 
-    // park spot, picked with the dpad during INIT (up = top of loading zone, down = bottom)
     private boolean parkTop = true;
 
+    private RampSubsystem rampSub;
+    private AutoPaths pathsRef;
+    private double creepReachedX = Double.NaN;
     private Follower follower;
     private Localizer localizer;
     private TurretSubsystem turret;
@@ -65,26 +71,28 @@ public class MainAutoBlue extends CommandOpMode {
         timer.start();
 
         AutoPaths paths = new AutoPaths();
+        pathsRef = paths;
+        // speed caps from the flower moves can stick around between runs: start every run at full speed
+        Constants.foresightConfig.maxPathSpeed.set(1.0);
 
-        // PEDRO
         localizer = Constants.localizer(hardwareMap);
         follower = new Follower(localizer, Constants.drivetrain(hardwareMap), Constants.algorithm());
         follower.setPose(paths.start);
 
-        // SUBSYSTEMS
         shooter = new ShooterSubsystem(hardwareMap, "shooterL", timer);
-        if (shooter.isRunning()) shooter.toggleMotor(); // make sure it starts off (it's static)
+        if (shooter.isRunning()) shooter.toggleMotor();
         turret = new TurretSubsystem(hardwareMap, "turretRight", "turretLeft", "turretEncoder");
         turret.setStartAngleDeg(TURRET_START_DEG);
         RampSubsystem ramp = new RampSubsystem(hardwareMap, "ramp");
+        rampSub = ramp;
+        ramp.setRamp(true); // TESTING: ramp stays up the whole time
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap, "intake");
         DoorSubsystem door = new DoorSubsystem(hardwareMap, "door");
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, "transfer");
         door.close();
 
         SequentialCommandGroup mainAuto = new SequentialCommandGroup(
-                // 1. shoot the 4 preloads
-                // robot doesn't move, the turret turns to aim
+                // 1. preloads
                 new ShootCommand(shooter), // flywheel on
                 new WaitCommand(SPIN_UP_MS),
                 new DoorOpenCommand(door),
@@ -95,11 +103,11 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 2. right-wall flower: drive in, ramp down, back off slowly to pull the balls
+                // 2. right flower
                 new FollowPathCommand(follower, paths.path1()),
-                pullFlower(paths.rightIn(), paths.rightOut(), ramp, intake, transfer),
+                pullFlower(paths.rightToDrop(), paths.rightPush(), paths.rightOut(), ramp, intake, transfer),
 
-                // 3. drive to the bottom flower and shoot the right flower's balls
+                // 3. drive to bottom flower, shoot
                 new FollowPathCommand(follower, paths.path2()),
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
@@ -108,19 +116,21 @@ public class MainAutoBlue extends CommandOpMode {
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
 
-                // 4. bottom flower: drive in, ramp down, back off slowly to pull the balls
-                pullFlower(paths.bottomIn(), paths.bottomOut(), ramp, intake, transfer),
+                // 4. bottom flower
+                pullFlower(paths.bottomToDrop(), paths.bottomPush(), paths.bottomOut(), ramp, intake, transfer)
 
-                // 5. shoot the bottom flower's balls
-                new DoorOpenCommand(door),
-                new WaitCommand(DOOR_OPEN_MS*10),
-                new TransferOnCommand(transfer, intake),
-                new WaitCommand(FEED_MS),
-                new TransferOffCommand(transfer, intake),
-                new DoorCloseCommand(door),
+                // TESTING: steps 1-4 run. uncomment below (and add the comma back above) for the full auto
 
-                // 6. park
-                new ParkPathCommand(follower, paths, () -> parkTop)
+//                // 5. shoot
+//                new DoorOpenCommand(door),
+//                new WaitCommand(DOOR_OPEN_MS*10),
+//                new TransferOnCommand(transfer, intake),
+//                new WaitCommand(FEED_MS),
+//                new TransferOffCommand(transfer, intake),
+//                new DoorCloseCommand(door),
+
+//                // 6. park
+//                new ParkPathCommand(follower, paths, () -> parkTop)
         );
 
         schedule(new SequentialCommandGroup(
@@ -129,16 +139,23 @@ public class MainAutoBlue extends CommandOpMode {
         ));
     }
 
-    // drive in to a flower, drop the ramp, back off slowly with the ramp down + intake on, then ramp up
-    private SequentialCommandGroup pullFlower(Path in, Path out, RampSubsystem ramp,
+    // drive to the drop spot, ramp down, push in with the ramp down, back off slowly to pull the balls, ramp up
+    private SequentialCommandGroup pullFlower(Path toDrop, Path push, Path out, RampSubsystem ramp,
                                               IntakeSubsystem intake, TransferSubsystem transfer) {
         return new SequentialCommandGroup(
-                new FollowPathCommand(follower, in.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_IN_SPEED))),
+                new FollowPathCommand(follower, toDrop.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_IN_SPEED))),
                 new RampDownCommand(ramp),
                 new IntakeOnCommand(intake),
                 new TransferAssistOnCommand(transfer),
                 new WaitCommand(RAMP_DOWN_MS),
-                new FollowPathCommand(follower, out.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PULL_SPEED))),
+                // push can get blocked by the flower, so it gives up after PUSH_MAX_MS
+                new com.seattlesolvers.solverslib.command.ParallelRaceGroup(
+                        new FollowPathCommand(follower, push.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PUSH_SPEED))),
+                        new WaitCommand(PUSH_MAX_MS)),
+                new com.seattlesolvers.solverslib.command.InstantCommand(() -> creepReachedX = localizer.pose().x()),
+                new com.seattlesolvers.solverslib.command.ParallelRaceGroup(
+                        new FollowPathCommand(follower, out.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PULL_SPEED))),
+                        new WaitCommand(PULL_MAX_MS)),
                 new WaitCommand(AFTER_PULL_MS),
                 new RampUpCommand(ramp),
                 new IntakeOffCommand(intake),
@@ -146,9 +163,10 @@ public class MainAutoBlue extends CommandOpMode {
         );
     }
 
-    // runs over and over during INIT: pick the park spot
+    // INIT: dpad up/down picks the park spot
     @Override
     public void initialize_loop() {
+        rampSub.setRamp(true); // keep sending ramp up during INIT
         if (gamepad1.dpad_up) parkTop = true;
         if (gamepad1.dpad_down) parkTop = false;
         telemetry.addData("PARK", parkTop ? "TOP of loading zone" : "BOTTOM of loading zone");
@@ -158,12 +176,16 @@ public class MainAutoBlue extends CommandOpMode {
 
     @Override
     public void run() {
+        telemetry.addData("drop / close (in)", AutoPaths.FLOWER_DROP_IN + " / " + AutoPaths.FLOWER_CLOSE_IN);
+        telemetry.addData("push target x", pathsRef.rightClose.x());
+        telemetry.addData("push reached x", creepReachedX);
+        telemetry.addData("x now", localizer.pose().x());
+        telemetry.update();
         follower.update();
         aim();
-        super.run(); // runs the commands and subsystems
+        super.run();
     }
 
-    // points the turret at our cell and sets the rpm, using Pedro's pose
     private void aim() {
         Pose pose = localizer.pose();
         boolean highY = pose.y() > SPLIT_Y;
@@ -172,12 +194,15 @@ public class MainAutoBlue extends CommandOpMode {
         double bearing = Math.atan2(target[1] - pose.y(), target[0] - pose.x());
         double relative = LocalizationSubsystem.wrapRad(bearing - pose.heading());
 
-        turret.setAimAngleDeg(Math.toDegrees(relative));
+        turret.setAimAngleDeg(Math.toDegrees(relative) + AIM_OFFSET_DEG);
         shooter.setTargetRPM(highY ? RPM_HIGH_Y : RPM_LOW_Y);
 
         PanelsTelemetry.INSTANCE.getTelemetry().addData("auto x", pose.x());
         PanelsTelemetry.INSTANCE.getTelemetry().addData("auto y", pose.y());
         PanelsTelemetry.INSTANCE.getTelemetry().addData("auto heading", Math.toDegrees(pose.heading()));
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret target", turret.getTargetAngleDeg());
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle", turret.getAngleDeg());
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret raw angle", TurretSubsystem.rawAngleDeg);
         PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 }

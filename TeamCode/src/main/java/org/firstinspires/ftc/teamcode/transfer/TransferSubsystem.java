@@ -11,13 +11,14 @@ public class TransferSubsystem extends SubsystemBase {
 
     // transfer power while intaking (L1)
     public static double INTAKE_ASSIST_POWER = 0.4;
+    public static double TRANSFER_POWER = 0.9;
 
     public TransferSubsystem(final HardwareMap hMap, final String transferID) {
         transfer = new Motor(hMap, transferID);
     }
 
     public void setTransfer(boolean power) {
-        if (power) transfer.set(1);
+        if (power) transfer.set(TRANSFER_POWER);
         else transfer.set(0);
     }
 

@@ -125,6 +125,8 @@ public class MainTeleOp extends CommandOpMode {
         GamepadButton rpmTrimResetButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_DOWN);
         rpmTrimResetButton.whenPressed(new ResetTrimCommand(shooter));
 
+
+
         // turret manual movement increase
         GamepadButton turretTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.RIGHT_BUMPER);
         turretTrimIncreaseButton.whenPressed(new TurretIncreaseCommand(turret));
@@ -138,6 +140,7 @@ public class MainTeleOp extends CommandOpMode {
         turretTrimDecreaseButton.whenReleased(new TurretStopCommand(turret));
 
 
+
         // turret encoder count increase
         GamepadButton turretEncoderCountIncrease = new GamepadButton(driver2, GamepadKeys.Button.B);
         turretEncoderCountIncrease.whenPressed(new InstantCommand(() -> {turret.addEncoderTurn();}));
@@ -145,5 +148,13 @@ public class MainTeleOp extends CommandOpMode {
         // turret encoder count decrease
         GamepadButton turretEncoderCountDecrease = new GamepadButton(driver2, GamepadKeys.Button.X);
         turretEncoderCountDecrease.whenPressed(new InstantCommand(() -> {turret.subtractEncoderTurn();}));
+
+
+        // trims of target x coordinates:
+        GamepadButton shotAimYTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.Y);
+        shotAimYTrimIncreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]+=1;ShotCalculator.TARGET_LOW_Y[0]+=1;}));
+
+        GamepadButton shotAimYTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.Y);
+        shotAimYTrimDecreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]-=1;ShotCalculator.TARGET_LOW_Y[0]-=1;}));
     }
 }

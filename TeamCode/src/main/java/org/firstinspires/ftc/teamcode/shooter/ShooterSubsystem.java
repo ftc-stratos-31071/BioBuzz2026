@@ -25,9 +25,9 @@ public class ShooterSubsystem extends SubsystemBase {
     @Sorter(sort = 1)
     public static double kI = 0;
     @Sorter(sort = 2)
-    public static double kD = 0.001;
+    public static double kD = 0;
     @Sorter(sort = 3)
-    public static double kF = 0.000199;
+    public static double kF = 0.000189;
     public static double NOMINAL_VOLTAGE = 12.5;
     private final VoltageSensor voltageSensor;
     private double integral = 0;
@@ -73,9 +73,10 @@ public class ShooterSubsystem extends SubsystemBase {
             timer.pause();
         }
 
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
-//        PanelsTelemetry.INSTANCE.getTelemetry().update();
+        // shooter tuning graph (Panels): target vs measured rpm
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
+        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     public void toggleMotor() {

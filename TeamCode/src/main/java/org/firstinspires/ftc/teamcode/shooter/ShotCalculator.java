@@ -19,7 +19,7 @@ public class ShotCalculator {
     // Measure from the official field CAD, then verify with a tape measure on your practice field.
     // (If you ever play both alliances you'll need a mirrored pair for the other hive.)
     public static double[] TARGET_LOW_Y = {56, 55};   // cell on the low-y half (from CAD), 55
-    public static double[] TARGET_HIGH_Y = {56, 89};  // cell on the high-y half (from CAD), 85
+    public static double[] TARGET_HIGH_Y = {54, 89};  // cell on the high-y half (from CAD), 85
 
     // Where the shooter exit sits relative to the tracking point (robot frame): forward / left, inches.
     // If the turret pivot is off-center this matters a lot: distance must be measured from the shooter, not the robot center.
@@ -68,8 +68,8 @@ public class ShotCalculator {
 //        sol.rpm = (sol.distanceIn * 12.148) + 2876; // old linear fit
         // cubic fit of the new shot data (tested 34.8-55.9 in). distance is clamped to that range
         // because the curve drops off fast outside it (goes negative past ~75 in)
-        double d = Math.max(34.8, Math.min(55.9, sol.distanceIn));
-        sol.rpm = -0.200327 * d * d * d + 27.87957 * d * d - 1260.89097 * d + 21886.4016;
+        double d = Math.max(33.0, Math.min(57.0, sol.distanceIn));
+        sol.rpm = 0.3351 * Math.pow(d - 35.444, 2) + 3354.43;
         return sol;
     }
 

@@ -59,11 +59,11 @@ public class AutoAimSubsystem extends SubsystemBase {
             shooter.setTargetRPM(sol.rpm);
         }
 //
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim distance (in)", sol.distanceIn);
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim relative angle (deg)", Math.toDegrees(sol.relativeAngleRad));
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim rpm", sol.rpm);
-//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim target is HIGH_Y (1/0)", selector.getSide() == HiveTargetSelector.Side.HIGH_Y ? 1 : 0);
-//        PanelsTelemetry.INSTANCE.getTelemetry().update();
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim distance (in)", sol.distanceIn);
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim relative angle (deg)", Math.toDegrees(sol.relativeAngleRad));
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim rpm", sol.rpm);
+        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim target is HIGH_Y (1/0)", selector.getSide() == HiveTargetSelector.Side.HIGH_Y ? 1 : 0);
+        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     public void setEnabled(boolean on) {

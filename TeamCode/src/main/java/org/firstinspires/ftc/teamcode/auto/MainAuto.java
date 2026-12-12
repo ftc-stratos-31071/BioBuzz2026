@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.turret.*;
 // preloads -> right flower -> bottom flower -> park
 // setup: sideways against the top wall, turret turned 90 deg right
 @Configurable
-@Autonomous(name = "Main Auto BLUE", group = "Auto")
+@Autonomous(name = "Main Auto", group = "Auto")
 public class MainAuto extends CommandOpMode {
 
     // per-shot turret angle and rpm

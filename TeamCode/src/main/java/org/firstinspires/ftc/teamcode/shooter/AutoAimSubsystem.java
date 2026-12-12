@@ -4,6 +4,7 @@ import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.localization.LocalizationSubsystem;
 import org.firstinspires.ftc.teamcode.turret.TurretSubsystem;
 
@@ -33,11 +34,13 @@ public class AutoAimSubsystem extends SubsystemBase {
     private final HiveTargetSelector selector = new HiveTargetSelector();
 
     private boolean enabled = true;
+    private Telemetry telemetry;
 
-    public AutoAimSubsystem(LocalizationSubsystem localization, ShooterSubsystem shooter, TurretSubsystem turret) {
+    public AutoAimSubsystem(LocalizationSubsystem localization, ShooterSubsystem shooter, TurretSubsystem turret, Telemetry t) {
         this.localization = localization;
         this.shooter = shooter;
         this.turret = turret;
+        telemetry = t;
     }
 
     @Override
@@ -58,12 +61,17 @@ public class AutoAimSubsystem extends SubsystemBase {
         if (CONTROL_SHOOTER) {
             shooter.setTargetRPM(sol.rpm);
         }
+
+        // DRIVER 2 TELEMETRY - DONT COMMENT OUT - NEEDED FOR MATCH TRIMS
+        telemetry.addData("rpm trim", ShooterSubsystem.rpmTrim);
+        telemetry.addData("angle trim", ShotCalculator.xOffset);
+        telemetry.update();
 //
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim distance (in)", sol.distanceIn);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim relative angle (deg)", Math.toDegrees(sol.relativeAngleRad));
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim rpm", sol.rpm);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim target is HIGH_Y (1/0)", selector.getSide() == HiveTargetSelector.Side.HIGH_Y ? 1 : 0);
-        PanelsTelemetry.INSTANCE.getTelemetry().update();
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim distance (in)", sol.distanceIn);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim relative angle (deg)", Math.toDegrees(sol.relativeAngleRad));
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim rpm", sol.rpm);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("aim target is HIGH_Y (1/0)", selector.getSide() == HiveTargetSelector.Side.HIGH_Y ? 1 : 0);
+//        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     public void setEnabled(boolean on) {

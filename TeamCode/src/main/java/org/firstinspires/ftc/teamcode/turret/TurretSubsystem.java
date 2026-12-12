@@ -196,7 +196,7 @@ public class TurretSubsystem extends SubsystemBase {
 
         powerOut = u;
         setServoPower(u * OUTPUT_SIGN);
-        sendTelemetry();
+//        sendTelemetry();
     }
 
     /**

@@ -73,11 +73,11 @@ public class LocalizationSubsystem extends SubsystemBase {
         y = p.getY(DistanceUnit.INCH);
         heading = wrapRad(p.getHeading(AngleUnit.RADIANS));
         headingDeg = Math.round(heading * 180 / Math.PI);
-//
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("X", x);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("Y", y);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("Heading", headingDeg);
-        PanelsTelemetry.INSTANCE.getTelemetry().update();
+
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("X", x);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("Y", y);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("Heading", headingDeg);
+//        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     // ---------------- getters ----------------

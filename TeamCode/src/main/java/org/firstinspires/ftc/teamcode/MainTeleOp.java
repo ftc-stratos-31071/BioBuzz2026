@@ -67,7 +67,7 @@ public class MainTeleOp extends CommandOpMode {
         resetLocationButton.whenPressed(new ResetPositionCommand(localization));
 
 //        // AUTO AIM - must be created after localization, shooter and turret
-        autoAim = new AutoAimSubsystem(localization, shooter, turret);
+        autoAim = new AutoAimSubsystem(localization, shooter, turret, telemetry);
         // manual fallback: turns auto-aim off/on (turret and shooter then keep their last commands)
         GamepadButton autoAimToggleButton = new GamepadButton(driver1, GamepadKeys.Button.BACK);
         autoAimToggleButton.whenPressed(new InstantCommand(autoAim::toggleEnabled));
@@ -123,9 +123,10 @@ public class MainTeleOp extends CommandOpMode {
         GamepadButton rpmTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_LEFT);
         rpmTrimDecreaseButton.whenPressed(new DecreaseRPMCommand(shooter));
 
-        // rpm trim reset
-        GamepadButton rpmTrimResetButton = new GamepadButton(driver2, GamepadKeys.Button.DPAD_DOWN);
-        rpmTrimResetButton.whenPressed(new ResetTrimCommand(shooter));
+        // rpm trim reset + turret angle trim reset
+        GamepadButton trimResetButton = new GamepadButton(driver2, GamepadKeys.Button.TOUCHPAD);
+        trimResetButton.whenPressed(new ResetTrimCommand(shooter));
+        trimResetButton.whenPressed(new InstantCommand(() -> {ShotCalculator.xOffset=0;}));
 
 
 
@@ -154,9 +155,9 @@ public class MainTeleOp extends CommandOpMode {
 
         // trims of target x coordinates:
         GamepadButton shotAimYTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.Y);
-        shotAimYTrimIncreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]+=1;ShotCalculator.TARGET_LOW_Y[0]+=1;}));
+        shotAimYTrimIncreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.xOffset+=1;}));
 
         GamepadButton shotAimYTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.A);
-        shotAimYTrimDecreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]-=1;ShotCalculator.TARGET_LOW_Y[0]-=1;}));
+        shotAimYTrimDecreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.xOffset-=1;}));
     }
 }

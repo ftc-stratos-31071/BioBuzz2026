@@ -19,7 +19,8 @@ public class ShotCalculator {
     // Measure from the official field CAD, then verify with a tape measure on your practice field.
     // (If you ever play both alliances you'll need a mirrored pair for the other hive.)
     public static double[] TARGET_LOW_Y = {56, 55};   // cell on the low-y half (from CAD), 55
-    public static double[] TARGET_HIGH_Y = {54, 89};  // cell on the high-y half (from CAD), 85
+    public static double[] TARGET_HIGH_Y = {56, 89};  // cell on the high-y half (from CAD), 85
+    public static double xOffset = 0;
 
     // Where the shooter exit sits relative to the tracking point (robot frame): forward / left, inches.
     // If the turret pivot is off-center this matters a lot: distance must be measured from the shooter, not the robot center.
@@ -57,8 +58,8 @@ public class ShotCalculator {
         double shooterY = robotY + SHOOTER_FWD_IN * s + SHOOTER_LEFT_IN * c;
 
         double[] target = (side == HiveTargetSelector.Side.HIGH_Y) ? TARGET_HIGH_Y : TARGET_LOW_Y;
-        double dx = target[0] - shooterX;
-        double dy = target[1] - shooterY;
+        double dx = (target[0] + xOffset) - shooterX;
+        double dy = (target[1] + xOffset) - shooterY;
 
         Solution sol = new Solution();
         sol.distanceIn = Math.hypot(dx, dy);

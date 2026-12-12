@@ -20,14 +20,23 @@ public class ShooterSubsystem extends SubsystemBase {
     public static boolean motorRunning = false;
 
     // PIDF variables for flywheel:
+//    @Sorter(sort = 0)
+//    public static double kP = 0.0011;
+//    @Sorter(sort = 1)
+//    public static double kI = 0;
+//    @Sorter(sort = 2)
+//    public static double kD = 0;
+//    @Sorter(sort = 3)
+//    public static double kF = 0.000189;
+
     @Sorter(sort = 0)
-    public static double kP = 0.0011;
+    public static double kP = 0.0045;
     @Sorter(sort = 1)
     public static double kI = 0;
     @Sorter(sort = 2)
-    public static double kD = 0;
+    public static double kD = 0.025;
     @Sorter(sort = 3)
-    public static double kF = 0.000189;
+    public static double kF = 0.000194;
     public static double NOMINAL_VOLTAGE = 12.5;
     private final VoltageSensor voltageSensor;
     private double integral = 0;
@@ -74,9 +83,9 @@ public class ShooterSubsystem extends SubsystemBase {
         }
 
         // shooter tuning graph (Panels): target vs measured rpm
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
-        PanelsTelemetry.INSTANCE.getTelemetry().update();
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("target rpm", target_RPM);
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("measured rpm", getMeasuredRPM());
+//        PanelsTelemetry.INSTANCE.getTelemetry().update();
     }
 
     public void toggleMotor() {
@@ -107,12 +116,12 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void increaseRPM() {
-        rpmTrim += 50;
+        rpmTrim += 20;
         target_RPM = autoRPM + rpmTrim;
     }
 
     public void decreaseRPM() {
-        rpmTrim -= 50;
+        rpmTrim -= 20;
         target_RPM = autoRPM + rpmTrim;
     }
 }

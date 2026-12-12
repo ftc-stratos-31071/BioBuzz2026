@@ -22,6 +22,11 @@ public class AutoPaths {
     public static double PARK_BOTTOM_Y = 28;
     public static double PARK_HEADING = -180;
 
+    // shooting spot by the bottom flower (shot 2 and 3). was (80, 18), moved back ~4 in from the hive
+    // along the same line so the turret angle stays the same, only the distance changes
+    public static double SHOOT_X = 82;
+    public static double SHOOT_Y = 14;
+
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
     public final Pose start = poseFactory.of(87, 137.75, 0);
@@ -31,9 +36,11 @@ public class AutoPaths {
     public final Pose rightClose = poseFactory.of(144 - FLOWER_CLOSE_IN - HALF_LENGTH_IN, 97, 0);
     // bottom flower
     public final Pose bottomFlowerControl = poseFactory.of(126, 40, 0);
-    public final Pose bottomBack = poseFactory.of(80, FLOWER_BACK_IN + HALF_LENGTH_IN - 9, -90); // -4 so i can get extra space to shoot
+    public final Pose bottomBack = poseFactory.of(SHOOT_X, SHOOT_Y, -90); // shot 2 and shot 3 spot
     public final Pose bottomDrop = poseFactory.of(90, FLOWER_DROP_IN + HALF_LENGTH_IN + 4, -90);
     public final Pose bottomClose = poseFactory.of(90, FLOWER_CLOSE_IN + HALF_LENGTH_IN - 1, -90);
+    // straight back from the bottom flower so the balls get pulled out
+    public final Pose bottomOutPose = poseFactory.of(90, FLOWER_BACK_IN + HALF_LENGTH_IN, -90);
     public final Pose parkControl = poseFactory.of(112, 22, 0);
 
     // start -> right flower
@@ -67,7 +74,12 @@ public class AutoPaths {
     }
 
     public Path bottomOut() {
-        return Paths.line(bottomClose, bottomBack).constant(bottomBack);
+        return Paths.line(bottomClose, bottomOutPose).constant(bottomOutPose);
+    }
+
+    // back to the shooting spot after the bottom flower
+    public Path bottomReturn() {
+        return Paths.line(bottomOutPose, bottomBack).constant(bottomBack);
     }
 
     public Pose park(boolean top) {
@@ -76,8 +88,7 @@ public class AutoPaths {
 
     // bottom flower -> park
     public Path path3(boolean top) {
-//        Pose park = park(top);
-//        return Paths.curve(bottomBack, parkControl, park).linear(bottomBack, park);
-        return Paths.line(bottomBack, park(true));
+        Pose park = park(top);
+        return Paths.line(bottomBack, park).linear(bottomBack, park);
     }
 }

@@ -76,12 +76,6 @@ public class MainTeleOp extends CommandOpMode {
         drivetrain = new DrivetrainSubsystem(hardwareMap, "FL", "FR", "BL", "BR", driver1, localization);
         // all controls already defined and checked for within class
 
-        // RAMP
-        ramp = new RampSubsystem(hardwareMap, "ramp");
-        GamepadButton rampButton = new GamepadButton(driver1, GamepadKeys.Button.RIGHT_BUMPER);
-        rampButton.whenPressed(new RampDownCommand(ramp));
-        rampButton.whenReleased(new RampUpCommand(ramp));
-
         // INTAKE - run intake independent of transfer
         intake = new IntakeSubsystem(hardwareMap, "intake");
 
@@ -89,6 +83,14 @@ public class MainTeleOp extends CommandOpMode {
         GamepadButton intakeButton = new GamepadButton(driver1, GamepadKeys.Button.LEFT_BUMPER);
         intakeButton.whenPressed(new IntakeOnCommand(intake));
         intakeButton.whenReleased(new IntakeOffCommand(intake));
+
+        // RAMP
+        ramp = new RampSubsystem(hardwareMap, "ramp");
+        GamepadButton rampButton = new GamepadButton(driver1, GamepadKeys.Button.RIGHT_BUMPER);
+        rampButton.whenPressed(new RampDownCommand(ramp));
+        rampButton.whenReleased(new RampUpCommand(ramp));
+        rampButton.whenPressed(new IntakeOnCommand(intake)); // if ramp is down it means we're collecting balls from flower --> turn ramp on
+        rampButton.whenReleased(new IntakeOffCommand(intake));
 
         // DOOR - closes when intaking (L1), opens when feeding the shooter (cross)
         door = new DoorSubsystem(hardwareMap, "door");
@@ -154,7 +156,7 @@ public class MainTeleOp extends CommandOpMode {
         GamepadButton shotAimYTrimIncreaseButton = new GamepadButton(driver2, GamepadKeys.Button.Y);
         shotAimYTrimIncreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]+=1;ShotCalculator.TARGET_LOW_Y[0]+=1;}));
 
-        GamepadButton shotAimYTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.Y);
+        GamepadButton shotAimYTrimDecreaseButton = new GamepadButton(driver2, GamepadKeys.Button.A);
         shotAimYTrimDecreaseButton.whenPressed(new InstantCommand(() -> {ShotCalculator.TARGET_HIGH_Y[0]-=1;ShotCalculator.TARGET_LOW_Y[0]-=1;}));
     }
 }

@@ -11,29 +11,29 @@ import com.pedropathing.paths.Path;
 public class AutoPaths {
 
     // flower distances, measured from the WALL to the FRONT of the robot (inches)
-    public static double FLOWER_DROP_IN = 14;  // ramp comes down here
-    public static double FLOWER_CLOSE_IN = 6;  // then pushes in this far with the ramp down
-    public static double FLOWER_BACK_IN = 15;
+    public static double FLOWER_DROP_IN = 18;  // ramp comes down here
+    public static double FLOWER_CLOSE_IN = 9;  // then pushes in this far with the ramp down
+    public static double FLOWER_BACK_IN = 19;
     public static double HALF_LENGTH_IN = 8;
 
     // park spots, picked with the dpad during INIT
     public static double PARK_X = 130;
     public static double PARK_TOP_Y = 44;
     public static double PARK_BOTTOM_Y = 28;
-    public static double PARK_HEADING = -137;
+    public static double PARK_HEADING = -180;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public final Pose start = poseFactory.of(83.3, 137.75, 0);
+    public final Pose start = poseFactory.of(87, 137.75, 0);
     // right-wall flower
-    public final Pose rightBack = poseFactory.of(144 - FLOWER_BACK_IN - HALF_LENGTH_IN, 96, 0);
-    public final Pose rightDrop = poseFactory.of(144 - FLOWER_DROP_IN - HALF_LENGTH_IN, 96, 0);
-    public final Pose rightClose = poseFactory.of(144 - FLOWER_CLOSE_IN - HALF_LENGTH_IN, 96, 0);
+    public final Pose rightBack = poseFactory.of(144 - FLOWER_BACK_IN - HALF_LENGTH_IN, 97, 0);
+    public final Pose rightDrop = poseFactory.of(144 - FLOWER_DROP_IN - HALF_LENGTH_IN, 97, 0);
+    public final Pose rightClose = poseFactory.of(144 - FLOWER_CLOSE_IN - HALF_LENGTH_IN, 97, 0);
     // bottom flower
     public final Pose bottomFlowerControl = poseFactory.of(126, 40, 0);
-    public final Pose bottomBack = poseFactory.of(97, FLOWER_BACK_IN + HALF_LENGTH_IN, -90);
-    public final Pose bottomDrop = poseFactory.of(97, FLOWER_DROP_IN + HALF_LENGTH_IN, -90);
-    public final Pose bottomClose = poseFactory.of(97, FLOWER_CLOSE_IN + HALF_LENGTH_IN, -90);
+    public final Pose bottomBack = poseFactory.of(80, FLOWER_BACK_IN + HALF_LENGTH_IN - 9, -90); // -4 so i can get extra space to shoot
+    public final Pose bottomDrop = poseFactory.of(90, FLOWER_DROP_IN + HALF_LENGTH_IN + 4, -90);
+    public final Pose bottomClose = poseFactory.of(90, FLOWER_CLOSE_IN + HALF_LENGTH_IN - 1, -90);
     public final Pose parkControl = poseFactory.of(112, 22, 0);
 
     // start -> right flower
@@ -76,7 +76,8 @@ public class AutoPaths {
 
     // bottom flower -> park
     public Path path3(boolean top) {
-        Pose park = park(top);
-        return Paths.curve(bottomBack, parkControl, park).linear(bottomBack, park);
+//        Pose park = park(top);
+//        return Paths.curve(bottomBack, parkControl, park).linear(bottomBack, park);
+        return Paths.line(bottomBack, park(true));
     }
 }

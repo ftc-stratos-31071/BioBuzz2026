@@ -13,14 +13,13 @@ public class RampSubsystem extends SubsystemBase {
 
     // gotta tune ts (complete guess)
     public static double UP_POSITION = 0.15;
-    public static double DOWN_POSITION = 0.97;
+    public static double DOWN_POSITION = 0.94;
     private boolean isUp = false;
 
     public RampSubsystem(final HardwareMap hMap, final String rampID) {
         ramp = hMap.get(Servo.class, rampID);
         ramp2 = hMap.get(Servo.class, RAMP2_NAME);
         ramp2.setDirection(RAMP2_REVERSED ? Servo.Direction.REVERSE : Servo.Direction.FORWARD);
-        setRamp(false);
     }
     public void setRamp(boolean up) {
         isUp = up;

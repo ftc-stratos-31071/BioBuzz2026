@@ -25,11 +25,11 @@ import org.firstinspires.ftc.teamcode.turret.*;
 // setup: sideways against the top wall, turret turned 90 deg right
 @Configurable
 @Autonomous(name = "Main Auto BLUE", group = "Auto")
-public class MainAutoBlue extends CommandOpMode {
+public class MainAuto extends CommandOpMode {
 
     // goal cells {x, y}
-    public static double[] TARGET_HIGH_Y = {83, 89};
-    public static double[] TARGET_LOW_Y = {83, 59};
+    public static double[] TARGET_LOW_Y = {56, 55};   // cell on the low-y half (from CAD), 55
+    public static double[] TARGET_HIGH_Y = {56, 89};  // cell on the high-y half (from CAD), 85
     public static double SPLIT_Y = 72;
 
     public static double RPM_HIGH_Y = 3450;
@@ -52,9 +52,9 @@ public class MainAutoBlue extends CommandOpMode {
     public static long PUSH_MAX_MS = 1500;
     public static long PULL_MAX_MS = 2500;
 
-    public static double TURRET_START_DEG = -90;
+    public static double TURRET_START_DEG = -92;
     // turret aim correction in degrees (+ = left, - = right)
-    public static double AIM_OFFSET_DEG = 35;
+    public static double AIM_OFFSET_DEG = 0;
 
     private boolean parkTop = true;
 
@@ -94,43 +94,49 @@ public class MainAutoBlue extends CommandOpMode {
 
         SequentialCommandGroup mainAuto = new SequentialCommandGroup(
                 // 1. preloads
+                new SetTurretAngleCommand(turret, (int) TURRET_START_DEG),
+                new SetRPMCommand(shooter, 3340),
                 new ShootCommand(shooter), // flywheel on
                 new WaitCommand(SPIN_UP_MS),
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
-                new RampUpCommand(ramp),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
-
-                // 2. right flower
+//
+//                // 2. right flower
                 new FollowPathCommand(follower, paths.path1()),
                 pullFlower(paths.rightToDrop(), paths.rightPush(), paths.rightOut(), ramp, intake, transfer),
-
+//
                 // 3. drive to bottom flower, shoot
+                new SetTurretAngleCommand(turret, -179),
                 new FollowPathCommand(follower, paths.path2()),
                 new WaitCommand(SETTLE_MS), // let the flywheel settle at the new rpm and the turret aim
+                new DoorOpenCommand(door),
+                new WaitCommand(DOOR_OPEN_MS),
+                new SetRPMCommand(shooter, 3250),
+                new TransferOnCommand(transfer, intake),
+                new WaitCommand(FEED_MS),
+                new TransferOffCommand(transfer, intake),
+                new DoorCloseCommand(door),
+//
+                // 4. bottom flower
+                pullFlower(paths.bottomToDrop(), paths.bottomPush(), paths.bottomOut(), ramp, intake, transfer),
+//
+                // 5. shoot
+                new SetRPMCommand(shooter, 3200),
+                new WaitCommand(SPIN_UP_MS),
                 new DoorOpenCommand(door),
                 new WaitCommand(DOOR_OPEN_MS),
                 new TransferOnCommand(transfer, intake),
                 new WaitCommand(FEED_MS),
                 new TransferOffCommand(transfer, intake),
                 new DoorCloseCommand(door),
-
-                // 4. bottom flower
-                pullFlower(paths.bottomToDrop(), paths.bottomPush(), paths.bottomOut(), ramp, intake, transfer),
-
-                // 5. shoot
-                new DoorOpenCommand(door),
-                new WaitCommand(DOOR_OPEN_MS*10),
-                new TransferOnCommand(transfer, intake),
-                new WaitCommand(FEED_MS),
-                new TransferOffCommand(transfer, intake),
-                new DoorCloseCommand(door),
-
+//
                 // 6. park
-                new ParkPathCommand(follower, paths, () -> parkTop)
+                new FollowPathCommand(follower, paths.path3(true))
+//                new ParkPathCommand(follower, paths, () -> parkTop)
         );
 
         schedule(new SequentialCommandGroup(
@@ -153,6 +159,7 @@ public class MainAutoBlue extends CommandOpMode {
                         new FollowPathCommand(follower, push.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PUSH_SPEED))),
                         new WaitCommand(PUSH_MAX_MS)),
                 new com.seattlesolvers.solverslib.command.InstantCommand(() -> creepReachedX = localizer.pose().x()),
+                new WaitCommand(FEED_MS),
                 new com.seattlesolvers.solverslib.command.ParallelRaceGroup(
                         new FollowPathCommand(follower, out.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PULL_SPEED))),
                         new WaitCommand(PULL_MAX_MS)),
@@ -167,42 +174,42 @@ public class MainAutoBlue extends CommandOpMode {
     @Override
     public void initialize_loop() {
         rampSub.setRamp(true); // keep sending ramp up during INIT
-        if (gamepad1.dpad_up) parkTop = true;
-        if (gamepad1.dpad_down) parkTop = false;
-        telemetry.addData("PARK", parkTop ? "TOP of loading zone" : "BOTTOM of loading zone");
-        telemetry.addData("change", "dpad up = top, dpad down = bottom");
-        telemetry.update();
+//        if (gamepad1.dpad_up) parkTop = true;
+//        if (gamepad1.dpad_down) parkTop = false;
+//        telemetry.addData("PARK", parkTop ? "TOP of loading zone" : "BOTTOM of loading zone");
+//        telemetry.addData("change", "dpad up = top, dpad down = bottom");
+//        telemetry.update();
     }
 
     @Override
     public void run() {
-        telemetry.addData("drop / close (in)", AutoPaths.FLOWER_DROP_IN + " / " + AutoPaths.FLOWER_CLOSE_IN);
-        telemetry.addData("push target x", pathsRef.rightClose.x());
-        telemetry.addData("push reached x", creepReachedX);
-        telemetry.addData("x now", localizer.pose().x());
-        telemetry.update();
+//        telemetry.addData("drop / close (in)", AutoPaths.FLOWER_DROP_IN + " / " + AutoPaths.FLOWER_CLOSE_IN);
+//        telemetry.addData("push target x", pathsRef.rightClose.x());
+//        telemetry.addData("push reached x", creepReachedX);
+//        telemetry.addData("x now", localizer.pose().x());
+//        telemetry.update();
         follower.update();
-        aim();
+//        aim();
         super.run();
     }
 
-    private void aim() {
-        Pose pose = localizer.pose();
-        boolean highY = pose.y() > SPLIT_Y;
-        double[] target = highY ? TARGET_HIGH_Y : TARGET_LOW_Y;
-
-        double bearing = Math.atan2(target[1] - pose.y(), target[0] - pose.x());
-        double relative = LocalizationSubsystem.wrapRad(bearing - pose.heading());
-
-        turret.setAimAngleDeg(Math.toDegrees(relative) + AIM_OFFSET_DEG);
-        shooter.setTargetRPM(highY ? RPM_HIGH_Y : RPM_LOW_Y);
-
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto x", pose.x());
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto y", pose.y());
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto heading", Math.toDegrees(pose.heading()));
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret target", turret.getTargetAngleDeg());
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle", turret.getAngleDeg());
-        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret raw angle", TurretSubsystem.rawAngleDeg);
-        PanelsTelemetry.INSTANCE.getTelemetry().update();
-    }
+//    private void aim() {
+//        Pose pose = localizer.pose();
+//        boolean highY = pose.y() > SPLIT_Y;
+//        double[] target = highY ? TARGET_HIGH_Y : TARGET_LOW_Y;
+//
+//        double bearing = Math.atan2(target[1] - pose.y(), target[0] - pose.x());
+//        double relative = LocalizationSubsystem.wrapRad(bearing - pose.heading());
+//
+//        turret.setAimAngleDeg(Math.toDegrees(relative) + AIM_OFFSET_DEG);
+//        shooter.setTargetRPM(highY ? RPM_HIGH_Y : RPM_LOW_Y);
+//
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto x", pose.x());
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto y", pose.y());
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("auto heading", Math.toDegrees(pose.heading()));
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret target", turret.getTargetAngleDeg());
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret angle", turret.getAngleDeg());
+//        PanelsTelemetry.INSTANCE.getTelemetry().addData("turret raw angle", TurretSubsystem.rawAngleDeg);
+//        PanelsTelemetry.INSTANCE.getTelemetry().update();
+//    }
 }

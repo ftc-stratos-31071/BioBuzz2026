@@ -33,7 +33,7 @@ public class TurretSubsystem extends SubsystemBase {
     // =====================================================================================================
 
     // The raw encoder angle (0..360, shown as "turret raw angle" in Panels) when the turret points at the robot front.
-    public static double FRONT_RAW_DEG = 124.2;
+    public static double FRONT_RAW_DEG = 45.818;
     // +1 if the raw encoder angle INCREASES when the turret rotates counter-clockwise (seen from above), -1 if it
     // DECREASES. Flip this if "turret angle" goes the wrong way when you rotate the turret by hand.
     public static double ENCODER_SIGN = 1;
@@ -158,7 +158,7 @@ public class TurretSubsystem extends SubsystemBase {
             setServoPower(0);
             powerOut = 0;
             hasLast = false;
-//            sendTelemetry();
+            sendTelemetry();
             return;
         }
 
@@ -167,7 +167,7 @@ public class TurretSubsystem extends SubsystemBase {
             setServoPower(MANUAL_POWER);
             powerOut = MANUAL_POWER;
             hasLast = false;
-//            sendTelemetry();
+            sendTelemetry();
             return;
         }
 
@@ -196,7 +196,7 @@ public class TurretSubsystem extends SubsystemBase {
 
         powerOut = u;
         setServoPower(u * OUTPUT_SIGN);
-//        sendTelemetry();
+        sendTelemetry();
     }
 
     /**

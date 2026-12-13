@@ -8,7 +8,6 @@ import com.pedropathing.localization.Localizer;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
@@ -16,7 +15,6 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.util.Timing;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import org.firstinspires.ftc.teamcode.door.*;
 import org.firstinspires.ftc.teamcode.intake.*;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
@@ -47,15 +45,15 @@ public class Auto3Tip extends CommandOpMode {
     // =====================================================================================================
     // 1. START
     // =====================================================================================================
-    // Where the robot starts, in field inches / degrees. These MUST match `start` in AutoPaths3Tip (56, 5, 90). That
+    // Where the robot starts, in field inches / degrees. These MUST match `start` in AutoPaths3Tip (87, 137.75, 0), same as Main Auto. That
     // file's poses are private, so they can't be read from here: if you move the start in Pedro, change it here too.
-    public static double START_X = 56;
-    public static double START_Y = 5;
-    public static double START_HEADING_DEG = 90;
+    public static double START_X = 87;
+    public static double START_Y = 137.75;
+    public static double START_HEADING_DEG = 0;
 
     // Where the turret physically points when the auto starts (0 = front, + = left, - = right).
     // It needs to be within about 60 deg of this for the turret's encoder to start with the right turn count.
-    public static double TURRET_START_DEG = 0;
+    public static double TURRET_START_DEG = -92; // same as Main Auto: turret turned 90 deg right
 
     // =====================================================================================================
     // 2. SHOTS: turret angle (deg, 0 = front, + = left, - = right), flywheel rpm and waits for each shot
@@ -66,20 +64,20 @@ public class Auto3Tip extends CommandOpMode {
     public static long DOOR_OPEN_MS = 200;
 
     // ---- Shot 1: preloads, fired from the start spot ----
-    public static double SHOT1_TURRET_DEG = 0;
-    public static int SHOT1_RPM = 3480;
+    public static double SHOT1_TURRET_DEG = -92; // same as Main Auto preloads
+    public static int SHOT1_RPM = 3300; // same as Main Auto preloads
     public static long SHOT1_SPIN_UP_MS = 1500;   // flywheel starts from 0, so this one waits longer
     public static long SHOT1_FEED_MS = 2000;      // how long the transfer runs to fire the balls
 
-    // ---- Shot 2: after the corner intake, first spot (36, 120) ----
-    public static double SHOT2_TURRET_DEG = -148;
-    public static int SHOT2_RPM = 3250;
+    // ---- Shot 2: corner balls, fired from right in front of the partner's line (108, 24) ----
+    public static double SHOT2_TURRET_DEG = -148; // angle was good last time at this spot
+    public static int SHOT2_RPM = 3300;           // was 3250, was a bit short
     public static long SHOT2_SETTLE_MS = 500;     // wait after arriving so the turret and flywheel settle
     public static long SHOT2_FEED_MS = 2000;
 
-    // ---- Shot 3: second spot (36, 132), just up the wall from shot 2 ----
+    // ---- Shot 3: the partner's line balls, fired from the end of the pickup (108, 12) ----
     public static double SHOT3_TURRET_DEG = -155;
-    public static int SHOT3_RPM = 3440;
+    public static int SHOT3_RPM = 3450;
     public static long SHOT3_SETTLE_MS = 300;
     public static long SHOT3_FEED_MS = 2000;
 
@@ -103,32 +101,31 @@ public class Auto3Tip extends CommandOpMode {
     // how long to wait after lowering the ramp before driving (ms)
     public static long RAMP_DOWN_MS = 500;
 
-    // ---- Corner intake: start spot -> corner (10, 5) ----
-    public static double CORNER_SPEED = 0.6;
+    // ---- Corner intake: start spot, straight forward to the corner (134, 137.75) ----
+    public static double CORNER_SPEED = 0.3;  // speed for the last 16 in into the corner (the drive up to it is full speed)
     public static boolean CORNER_RAMP_DOWN = false;
-    public static long CORNER_AFTER_MS = 500;
+    public static long CORNER_AFTER_MS = 200;
+    public static long CORNER_MAX_MS = 1800;  // gives up on the drive after this (the wall/balls can stop it short)
 
-    // ---- Flower intake 1: (36, 132) -> (47, 132) ----
-    public static double FLOWER1_SPEED = 0.5;
-    public static boolean FLOWER1_RAMP_DOWN = true;
-    public static long FLOWER1_AFTER_MS = 500;
+    // ---- Partner's line of 4: drive straight forward through it from the shot 2 spot ----
+    public static double LINE_SPEED = 0.3;
+    public static long LINE_AFTER_MS = 300;
+    public static long LINE_MAX_MS = 2000;
+
+    // ---- Bottom flower pull (between shot 2 and shot 3). Same moves and numbers as Main Auto's flower pull ----
+    public static double FLOWER_IN_SPEED = 0.5;
+    public static double FLOWER_PUSH_SPEED = 0.3;
+    public static double FLOWER_PULL_SPEED = 0.3;
+    public static long PUSH_MAX_MS = 1500;     // push gives up after this (the flower can block it)
+    public static long PUSH_HOLD_MS = 1000;    // sit pushed into the flower with the intake on
+    public static long PULL_MAX_MS = 2500;
+    public static long AFTER_PULL_MS = 500;
 
     // ---- Flower intake 2: start spot -> (10, 47) ----
     public static double FLOWER2_SPEED = 0.6;
     public static boolean FLOWER2_RAMP_DOWN = true;
     public static long FLOWER2_AFTER_MS = 500;
-
-    // =====================================================================================================
-    // 4. TIME LIMIT: this auto is long, so it can cut itself off and park
-    // =====================================================================================================
-    // If the shooting routine is still running this many ms after START, it is stopped (door closed, intake/transfer off,
-    // ramp up) and the robot drives to the park spot from wherever it is. 0 = never cut off.
-    public static long PARK_DEADLINE_MS = 26000;
-    // Park spot used ONLY by the cut-off. Must match `park` in AutoPaths3Tip (4, 100, 90). On a normal finish the
-    // park path from AutoPaths3Tip is used instead.
-    public static double PARK_X = 4;
-    public static double PARK_Y = 100;
-    public static double PARK_HEADING_DEG = 90;
+    public static long FLOWER2_MAX_MS = 4000;
 
     // =====================================================================================================
     // code below: you shouldn't need to change anything past this line
@@ -139,7 +136,6 @@ public class Auto3Tip extends CommandOpMode {
     private TurretSubsystem turret;
     private double turretTargetDeg;   // sent to the turret every loop, like teleop
     private String step = "init";     // shown on the Driver Station
-    private boolean cutOff = false;   // set if the time limit stopped the routine
     private final Timing.Stopwatch autoTimer = new Timing.Stopwatch(TimeUnit.MILLISECONDS);
     private boolean started = false;
 
@@ -169,6 +165,9 @@ public class Auto3Tip extends CommandOpMode {
         door.close();
 
         SequentialCommandGroup routine = new SequentialCommandGroup(
+                // 0. strafe 1 in off the wall so the wires don't rub it while driving
+                new ParallelRaceGroup(new FollowPathCommand(follower, paths.wallOff()), new WaitCommand(500)),
+
                 // 1. preloads from the start spot
                 label("1 preload shot"),
                 new SetRPMCommand(shooter, SHOT1_RPM),
@@ -176,36 +175,42 @@ public class Auto3Tip extends CommandOpMode {
                 new WaitCommand(SHOT1_SPIN_UP_MS),
                 shoot(SHOT1_FEED_MS, door, transfer, intake),
 
-                // 2. corner intake
+                // 2. corner intake: straight forward along the wall
                 label("2 corner intake"),
-                intakeLeg(paths.intakecorner(), CORNER_SPEED, CORNER_RAMP_DOWN, CORNER_AFTER_MS, ramp, intake, transfer),
+                new IntakeOnCommand(intake),
+                new TransferAssistOnCommand(transfer),
+                new FollowPathCommand(follower, paths.cornerApproach()), // fast most of the way, intake already on
+                intakeLeg(paths.intakecorner(), CORNER_SPEED, CORNER_RAMP_DOWN, CORNER_AFTER_MS, CORNER_MAX_MS, ramp, intake, transfer),
 
                 // 3. spot 2: turret + rpm are set before driving so they are ready on arrival
                 driveAndShoot("3 shot 2", paths.shot2(), SHOT2_TURRET_DEG, SHOT2_RPM, SHOT2_SETTLE_MS, SHOT2_FEED_MS,
                         shooter, door, transfer, intake),
 
-                // 4. spot 3
-                driveAndShoot("4 shot 3", paths.shot3(), SHOT3_TURRET_DEG, SHOT3_RPM, SHOT3_SETTLE_MS, SHOT3_FEED_MS,
-                        shooter, door, transfer, intake),
+                // 4. straight forward through the partner's line, intaking. turret + rpm for shot 3 set first
+                label("4 line pickup"),
+                new InstantCommand(() -> turretTargetDeg = SHOT3_TURRET_DEG),
+                new SetRPMCommand(shooter, SHOT3_RPM),
+                intakeLeg(paths.intakeLine(), LINE_SPEED, false, LINE_AFTER_MS, LINE_MAX_MS, ramp, intake, transfer),
 
-                // 5. flower intake 1
-                label("5 flower intake 1"),
-                intakeLeg(paths.intakeflower(), FLOWER1_SPEED, FLOWER1_RAMP_DOWN, FLOWER1_AFTER_MS, ramp, intake, transfer),
+                // 5. shoot the line balls from right there
+                label("5 shot 3"),
+                new WaitCommand(SHOT3_SETTLE_MS),
+                shoot(SHOT3_FEED_MS, door, transfer, intake) // TESTING: steps 1-5 only, comma goes back when the rest is uncommented
 
-                // 6. back to the start spot
-                driveAndShoot("6 shot 4", paths.shot4(), SHOT4_TURRET_DEG, SHOT4_RPM, SHOT4_SETTLE_MS, SHOT4_FEED_MS,
-                        shooter, door, transfer, intake),
+//                // 6. back to the start spot
+//                driveAndShoot("6 shot 4", paths.shot4(), SHOT4_TURRET_DEG, SHOT4_RPM, SHOT4_SETTLE_MS, SHOT4_FEED_MS,
+//                        shooter, door, transfer, intake),
 
-                // 7. flower intake 2
-                label("7 flower intake 2"),
-                intakeLeg(paths.intakeflower2(), FLOWER2_SPEED, FLOWER2_RAMP_DOWN, FLOWER2_AFTER_MS, ramp, intake, transfer),
+//                // 7. flower intake 2
+//                label("7 flower intake 2"),
+//                intakeLeg(paths.intakeflower2(), FLOWER2_SPEED, FLOWER2_RAMP_DOWN, FLOWER2_AFTER_MS, FLOWER2_MAX_MS, ramp, intake, transfer),
 
-                // 8. back to the start spot again
-                driveAndShoot("8 shot 5", paths.shot5(), SHOT5_TURRET_DEG, SHOT5_RPM, SHOT5_SETTLE_MS, SHOT5_FEED_MS,
-                        shooter, door, transfer, intake)
+//                // 8. back to the start spot again
+//                driveAndShoot("8 shot 5", paths.shot5(), SHOT5_TURRET_DEG, SHOT5_RPM, SHOT5_SETTLE_MS, SHOT5_FEED_MS,
+//                        shooter, door, transfer, intake)
         );
 
-        // everything that has to be put back to a safe state if the routine is cut off mid-step
+        // puts everything back to a safe state before parking
         InstantCommand safeState = new InstantCommand(() -> {
             door.close();
             transfer.setTransfer(false);
@@ -215,28 +220,12 @@ public class Auto3Tip extends CommandOpMode {
             Constants.foresightConfig.maxPathSpeed.set(1.0);
         });
 
-        if (PARK_DEADLINE_MS > 0) {
-            schedule(new SequentialCommandGroup(
-                    // lets START happen first, so the deadline timer below starts at START and not at INIT
-                    new InstantCommand(() -> {}),
-                    new ParallelRaceGroup(
-                            routine,
-                            new SequentialCommandGroup(
-                                    new WaitCommand(PARK_DEADLINE_MS),
-                                    new InstantCommand(() -> cutOff = true))),
-                    safeState,
-                    // normal finish: your Pedro park path. cut off: a straight line from wherever we are
-                    new FollowLaterCommand(follower, () -> cutOff ? parkFromHere() : paths.park()),
-                    new ShootCommand(shooter) // flywheel off
-            ));
-        } else {
-            schedule(new SequentialCommandGroup(
-                    routine,
-                    safeState,
-                    new FollowPathCommand(follower, paths.park()),
-                    new ShootCommand(shooter) // flywheel off
-            ));
-        }
+        schedule(new SequentialCommandGroup(
+                routine,
+                safeState,
+//                new FollowPathCommand(follower, paths.park()), // TESTING: no park yet
+                new ShootCommand(shooter) // flywheel off
+        ));
     }
 
     // shows the current step on the Driver Station
@@ -270,15 +259,42 @@ public class Auto3Tip extends CommandOpMode {
         );
     }
 
+    // Main Auto's flower pull: drive to the drop spot, ramp down, push in, hold, back off slowly to pull the balls, ramp up
+    private SequentialCommandGroup pullFlower(Path toDrop, Path push, Path out, RampSubsystem ramp,
+                                              IntakeSubsystem intake, TransferSubsystem transfer) {
+        return new SequentialCommandGroup(
+                new FollowPathCommand(follower, toDrop.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_IN_SPEED))),
+                new InstantCommand(() -> ramp.setRamp(false)),
+                new IntakeOnCommand(intake),
+                new TransferAssistOnCommand(transfer),
+                new WaitCommand(RAMP_DOWN_MS),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, push.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PUSH_SPEED))),
+                        new WaitCommand(PUSH_MAX_MS)),
+                new WaitCommand(PUSH_HOLD_MS),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, out.with(Constants.foresightConfig.maxPathSpeed.at(FLOWER_PULL_SPEED))),
+                        new WaitCommand(PULL_MAX_MS)),
+                new WaitCommand(AFTER_PULL_MS),
+                new InstantCommand(() -> ramp.setRamp(true)),
+                new IntakeOffCommand(intake),
+                new TransferAssistOffCommand(transfer),
+                new InstantCommand(() -> Constants.foresightConfig.maxPathSpeed.set(1.0)) // back to full speed
+        );
+    }
+
     // [ramp down] -> intake on -> drive the path slowly -> keep intaking a moment -> intake off -> ramp up, full speed again
-    private SequentialCommandGroup intakeLeg(Path path, double speed, boolean rampDown, long afterMs,
+    private SequentialCommandGroup intakeLeg(Path path, double speed, boolean rampDown, long afterMs, long maxMs,
                                              RampSubsystem ramp, IntakeSubsystem intake, TransferSubsystem transfer) {
         return new SequentialCommandGroup(
                 new InstantCommand(() -> { if (rampDown) ramp.setRamp(false); }),
                 new WaitCommand(rampDown ? RAMP_DOWN_MS : 0),
                 new IntakeOnCommand(intake),
                 new TransferAssistOnCommand(transfer),
-                new FollowPathCommand(follower, path.with(Constants.foresightConfig.maxPathSpeed.at(speed))),
+                // if something stops the robot short of the end, give up after maxMs instead of waiting forever
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, path.with(Constants.foresightConfig.maxPathSpeed.at(speed))),
+                        new WaitCommand(maxMs)),
                 new WaitCommand(afterMs),
                 new IntakeOffCommand(intake),
                 new TransferAssistOffCommand(transfer),
@@ -287,34 +303,6 @@ public class Auto3Tip extends CommandOpMode {
                     Constants.foresightConfig.maxPathSpeed.set(1.0); // back to full speed
                 })
         );
-    }
-
-    // straight line from the current pose to the park spot (only used after the time limit cut the routine off)
-    private Path parkFromHere() {
-        Pose from = localizer.pose();
-        Pose to = PoseFactory.degrees().of(PARK_X, PARK_Y, PARK_HEADING_DEG);
-        return Paths.line(from, to).linear(from, to);
-    }
-
-    // like FollowPathCommand, but the path is built when the command starts (so it can depend on what happened before)
-    private static class FollowLaterCommand extends CommandBase {
-        private final Follower follower;
-        private final Supplier<Path> pathSupplier;
-
-        FollowLaterCommand(Follower f, Supplier<Path> supplier) {
-            follower = f;
-            pathSupplier = supplier;
-        }
-
-        @Override
-        public void initialize() {
-            follower.follow(pathSupplier.get());
-        }
-
-        @Override
-        public boolean isFinished() {
-            return follower.atParametricEnd();
-        }
     }
 
     @Override
@@ -337,7 +325,6 @@ public class Auto3Tip extends CommandOpMode {
         telemetry.addData("x / y / heading", pose.x() + " / " + pose.y() + " / " + Math.toDegrees(pose.heading()));
         telemetry.addData("turret target", turret.getTargetAngleDeg());
         telemetry.addData("turret angle", turret.getAngleDeg());
-        telemetry.addData("cut off by time limit", cutOff);
         telemetry.update();
     }
 }

@@ -88,6 +88,9 @@ public class MainAuto extends CommandOpMode {
         door.close();
 
         SequentialCommandGroup mainAuto = new SequentialCommandGroup(
+                // 0. strafe 1 in off the wall so the wires don't rub it while driving
+                new ParallelRaceGroup(new FollowPathCommand(follower, paths.wallOffPath()), new WaitCommand(500)),
+
                 // 1. preloads
                 new SetRPMCommand(shooter, SHOT1_RPM),
                 new ShootCommand(shooter), // flywheel on
